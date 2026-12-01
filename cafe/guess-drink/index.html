@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Drink — a cozy café guessing game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fdf3e2;
+  --cream-2:#f4e3c8;
+  --paper:#fff8ea;
+  --cocoa:#3a2721;
+  --cocoa-2:#5b3b2e;
+  --caramel:#c9863f;
+  --gold:#f2c14e;
+  --rose:#d97a6c;
+  --sage:#8fa86b;
+  --pixel:'Press Start 2P','Courier New',monospace;
+  --body:'Nunito','Trebuchet MS',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% -10%, #57382c 0%, #33211d 45%, #241614 100%);
+  color:var(--cream);
+  font-family:var(--body);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:28px 16px 56px;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none !important;}
+.app{width:100%;max-width:940px;display:flex;flex-direction:column;gap:18px;}
+.screen{display:flex;flex-direction:column;gap:16px;}
+.frame{
+  position:relative;
+  width:100%;
+  aspect-ratio:16 / 9;
+  border-radius:16px;
+  overflow:hidden;
+  border:4px solid #35231d;
+  background:#2b1c1a;
+  box-shadow:0 10px 0 rgba(0,0,0,.32), 0 0 0 2px rgba(255,214,160,.10) inset, 0 18px 40px rgba(0,0,0,.35);
+}
+.bg-canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;}
+canvas{image-rendering:pixelated;}
+.title-drink{position:absolute;left:50%;bottom:37%;width:26%;aspect-ratio:1;transform:translateX(-50%);}
+.title-drink canvas{width:100%;height:100%;display:block;}
+
+/* ---------- title ---------- */
+.title-copy{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:2px 8px 0;}
+.logo{
+  font-family:var(--pixel);
+  font-size:clamp(20px,4.6vw,38px);
+  line-height:1.35;
+  margin:0;
+  color:#ffe9c4;
+  letter-spacing:1px;
+  text-shadow:0 4px 0 #a25f34, 0 8px 0 rgba(0,0,0,.35);
+}
+.logo em{font-style:normal;color:var(--gold);}
+.tagline{margin:0;font-size:15px;font-weight:700;color:#e9c9a4;letter-spacing:.02em;}
+.tiny{margin:0;font-size:13px;font-weight:600;color:#b8967b;}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:var(--body);
+  font-weight:900;
+  font-size:17px;
+  letter-spacing:.02em;
+  color:#3a2115;
+  background:linear-gradient(#ffd98a,#f0b955);
+  border:3px solid #3a2721;
+  border-radius:14px;
+  padding:14px 32px;
+  min-height:52px;
+  cursor:pointer;
+  box-shadow:0 5px 0 #8a5a2e, 0 10px 18px rgba(0,0,0,.3);
+  transition:transform .08s ease, box-shadow .08s ease, filter .15s ease;
+  touch-action:manipulation;
+}
+.btn:hover{filter:brightness(1.05);}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a2e, 0 4px 10px rgba(0,0,0,.3);}
+.btn.ghost{background:linear-gradient(#fff6e6,#efdcc2);}
+.btn.wide{width:100%;max-width:340px;margin:0 auto;display:block;}
+:focus-visible{outline:3px solid #ffe6a9;outline-offset:3px;}
+
+/* ---------- hud ---------- */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px;}
+.round-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#e3bf95;}
+.round-label b{color:#ffe6b8;}
+.hud-stars{display:flex;gap:5px;align-items:center;}
+.hud-stars svg{display:block;}
+
+/* ---------- layout ---------- */
+.play{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start;}
+@media (max-width:780px){.play{grid-template-columns:1fr;}}
+
+/* ---------- clue card ---------- */
+.clue-card{
+  position:relative;
+  background:linear-gradient(170deg,#fffaf0,#f6e6cd);
+  color:#40281f;
+  border:3px solid #35231d;
+  border-radius:16px;
+  padding:18px 16px 16px;
+  box-shadow:0 6px 0 rgba(0,0,0,.28);
+}
+.clue-card::before{
+  content:"";
+  position:absolute;top:-11px;left:50%;
+  width:58px;height:16px;
+  transform:translateX(-50%) rotate(-2.5deg);
+  background:#e2c496;
+  border-radius:2px;
+  box-shadow:0 2px 4px rgba(0,0,0,.15);
+}
+.clue-tag{
+  display:inline-block;
+  font-family:var(--pixel);
+  font-size:8px;
+  letter-spacing:.06em;
+  color:#8a5a2e;
+  background:#ffe9c0;
+  border:2px solid #d9b47e;
+  border-radius:6px;
+  padding:6px 8px;
+}
+.clues{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;}
+.clues li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;font-size:15px;line-height:1.42;font-weight:600;}
+.clues .num{
+  width:24px;height:24px;border-radius:6px;
+  background:#efcf9f;border:2px solid #d0a774;
+  display:grid;place-items:center;
+  font-family:var(--pixel);font-size:8px;color:#6b4326;
+  margin-top:1px;
+}
+.clue-hint{margin:14px 0 0;font-size:12px;font-weight:700;color:#a07a58;border-top:2px dashed #e0c7a4;padding-top:10px;}
+
+/* ---------- game frame ---------- */
+.drink-holder{
+  position:absolute;left:50%;bottom:37%;
+  width:29%;aspect-ratio:1;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.drink-holder canvas{width:100%;height:100%;display:block;}
+#drinkCanvas.swap-right{animation:drinkInRight .22s ease-out;}
+#drinkCanvas.swap-left{animation:drinkInLeft .22s ease-out;}
+@keyframes drinkInRight{from{opacity:0;transform:translateX(28px);}to{opacity:1;transform:translateX(0);}}
+@keyframes drinkInLeft{from{opacity:0;transform:translateX(-28px);}to{opacity:1;transform:translateX(0);}}
+.arrow{
+  position:absolute;bottom:30%;
+  width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(#fff8ec,#efdcc0);
+  color:#4a2f22;
+  border:3px solid #35231d;
+  box-shadow:0 4px 0 rgba(0,0,0,.3);
+  cursor:pointer;
+  transition:transform .08s ease, opacity .2s ease;
+  touch-action:manipulation;
+}
+.arrow:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
+.arrow:disabled{opacity:.4;cursor:default;}
+.arrow-left{left:3.5%;}
+.arrow-right{right:3.5%;}
+@media (max-width:520px){
+  .arrow{width:46px;height:46px;bottom:29%;}
+  .drink-holder{width:40%;}
+}
+
+/* ---------- drink meta ---------- */
+.drink-meta{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.drink-name{
+  font-weight:900;
+  font-size:19px;
+  letter-spacing:.01em;
+  color:#fff4e2;
+  background:#4a3025;
+  border:2px solid #81573b;
+  border-radius:999px;
+  padding:7px 22px;
+  text-align:center;
+  min-width:210px;
+  max-width:92vw;
+  box-shadow:0 3px 0 rgba(0,0,0,.25);
+}
+.dots-row{display:flex;align-items:center;gap:10px;}
+.dots{display:flex;gap:7px;}
+.dot{width:9px;height:9px;border-radius:2px;background:#6b4a38;transition:background .15s ease, box-shadow .15s ease;}
+.dot.active{background:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.22);}
+.option-counter{font-size:12px;font-weight:800;letter-spacing:.06em;color:#c7a486;}
+
+/* ---------- actions / result ---------- */
+.actions{display:flex;justify-content:center;margin-top:2px;}
+.result-card{
+  background:linear-gradient(170deg,#fffaf0,#f7e8d1);
+  color:#3f271e;
+  border:3px solid #35231d;
+  border-radius:16px;
+  padding:18px;
+  display:grid;
+  gap:14px;
+  box-shadow:0 7px 0 rgba(0,0,0,.28);
+  animation:pop .24s ease-out;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.result-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;}
+.result-badge{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--pixel);font-size:18px;border:2px solid #35231d;
+  background:#ffe6a9;color:#8a5a2e;
+}
+.result-card.good .result-badge{background:#dff0c8;color:#4f6d2c;}
+.result-card.bad .result-badge{background:#f8d9cd;color:#a3543f;}
+.result-title{margin:0;font-size:22px;font-weight:900;line-height:1.15;}
+.result-line{margin:3px 0 0;font-size:14px;font-weight:600;color:#7a5a45;}
+.answer-row{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;
+  background:#fdf2df;
+  border:2px dashed #d8bb93;
+  border-radius:12px;
+  padding:10px 12px;
+}
+.answer-row canvas{width:74px;height:74px;display:block;image-rendering:pixelated;}
+.answer-name{margin:0;font-weight:900;font-size:16px;color:#4a2f22;}
+.answer-note{margin:4px 0 0;font-size:13.5px;line-height:1.45;font-weight:600;color:#6b4a38;}
+.result-card .btn{justify-self:center;}
+
+/* ---------- results ---------- */
+.results-card{
+  background:linear-gradient(170deg,#fffaf0,#f7e8d1);
+  color:#3f271e;
+  border:3px solid #35231d;
+  border-radius:18px;
+  padding:26px 20px 22px;
+  text-align:center;
+  display:grid;
+  gap:12px;
+  box-shadow:0 8px 0 rgba(0,0,0,.28);
+}
+.results-card h2{margin:0;font-family:var(--pixel);font-size:clamp(13px,2.6vw,17px);line-height:1.6;color:#6b4326;}
+.big-stars{display:flex;justify-content:center;gap:10px;margin:4px 0;}
+.big-stars svg{width:clamp(42px,11vw,58px);height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.14));}
+.score-line{margin:0;font-size:18px;font-weight:900;}
+.score-note{margin:0;font-size:14px;font-weight:600;color:#7a5a45;}
+.star polygon{stroke:#8a6448;stroke-width:1.4;stroke-linejoin:round;}
+.star.filled polygon{fill:var(--gold);}
+.star.empty polygon{fill:rgba(255,255,255,.35);}
+
+/* ---------- intro overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(26,15,12,.72);
+  backdrop-filter:blur(3px);
+  display:grid;place-items:center;
+  padding:20px;
+}
+.intro-card{
+  max-width:430px;width:100%;
+  background:linear-gradient(170deg,#fffaf0,#f6e5cb);
+  color:#3f271e;
+  border:3px solid #35231d;
+  border-radius:18px;
+  padding:28px 24px 24px;
+  text-align:center;
+  box-shadow:0 12px 0 rgba(0,0,0,.3);
+  animation:pop .25s ease-out;
+}
+.intro-badge{
+  display:inline-block;font-family:var(--pixel);font-size:8px;letter-spacing:.08em;
+  color:#8a5a2e;background:#ffe9c0;border:2px solid #d9b47e;border-radius:6px;
+  padding:7px 10px;margin-bottom:16px;
+}
+.intro-card p{margin:0 0 20px;font-size:16.5px;line-height:1.55;font-weight:700;color:#4a3025;}
+.footnote{text-align:center;font-size:11.5px;font-weight:700;color:#a8896f;letter-spacing:.04em;margin:0;}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;transition-duration:.001s !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TITLE -->
+  <section class="screen" id="screen-title">
+    <div class="frame">
+      <canvas class="bg-canvas" id="titleScene" width="320" height="180"></canvas>
+      <div class="title-drink"><canvas id="titleDrink" width="40" height="40"></canvas></div>
+    </div>
+    <div class="title-copy">
+      <h1 class="logo">Guess <em>the</em> Drink</h1>
+      <p class="tagline">A cozy café guessing game &middot; 3 rounds &middot; 3 stars</p>
+      <button class="btn" id="startBtn">Start</button>
+      <p class="tiny">Three clues. Three drinks. One guess.</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game" hidden>
+    <div class="hud">
+      <span class="round-label">Round <b id="roundNum">1</b> of 3</span>
+      <div class="hud-stars" id="hudStars" aria-label="Stars earned"></div>
+    </div>
+
+    <div class="play">
+      <aside class="clue-card">
+        <span class="clue-tag">Three clues</span>
+        <ol class="clues" id="clueList"></ol>
+        <p class="clue-hint">Browse with the arrows. Nothing is submitted until you choose.</p>
+      </aside>
+
+      <div class="frame">
+        <canvas class="bg-canvas" id="gameScene" width="320" height="180"></canvas>
+        <div class="drink-holder"><canvas id="drinkCanvas" width="40" height="40"></canvas></div>
+        <button class="arrow arrow-left" id="prevDrink" aria-label="Previous drink">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="arrow arrow-right" id="nextDrink" aria-label="Next drink">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="drink-meta">
+      <div class="drink-name" id="drinkName">Latte</div>
+      <div class="dots-row">
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <span class="option-counter" id="optionCounter">1 / 3</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="chooseBtn">Choose this drink</button>
+    </div>
+
+    <div class="result-card" id="resultCard" hidden aria-live="polite">
+      <div class="result-head">
+        <div class="result-badge" id="resultBadge">&#9733;</div>
+        <div>
+          <h2 class="result-title" id="resultTitle">Correct!</h2>
+          <p class="result-line" id="resultLine"></p>
+        </div>
+      </div>
+      <div class="answer-row">
+        <canvas id="answerDrink" width="40" height="40"></canvas>
+        <div>
+          <p class="answer-name" id="answerName"></p>
+          <p class="answer-note" id="answerNote"></p>
+        </div>
+      </div>
+      <button class="btn ghost" id="nextRoundBtn">Next Round</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="screen-results" hidden>
+    <div class="frame">
+      <canvas class="bg-canvas" id="resultsScene" width="320" height="180"></canvas>
+    </div>
+    <div class="results-card">
+      <h2>Closing time</h2>
+      <div class="big-stars" id="bigStars"></div>
+      <p class="score-line" id="scoreLine"></p>
+      <p class="score-note" id="scoreNote"></p>
+      <button class="btn" id="againBtn">Play Again</button>
+    </div>
+  </section>
+
+  <p class="footnote">A fictional café. Brewed with pixels.</p>
+</div>
+
+<!-- INSTRUCTION CARD -->
+<div class="overlay" id="introOverlay" hidden>
+  <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <span class="intro-badge" id="introTitle">How to play</span>
+    <p>Read three clues. Use the arrows to browse the drinks. Pick the one you think matches!</p>
+    <button class="btn" id="introOk">Let's play</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = (sel) => document.querySelector(sel);
+
+/* ------------------------------------------------------------------ *
+ *  Pixel helpers
+ * ------------------------------------------------------------------ */
+
+function shade(hex, factor) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * factor)));
+  g = Math.max(0, Math.min(255, Math.round(g * factor)));
+  b = Math.max(0, Math.min(255, Math.round(b * factor)));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function painter(ctx) {
+  return (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ *  Background: a warm café counter (320 x 180 logical pixels)
+ * ------------------------------------------------------------------ */
+
+function drawScene(canvas) {
+  const ctx = canvas.getContext('2d');
+  const r = painter(ctx);
+  ctx.clearRect(0, 0, 320, 180);
+
+  // wall
+  r(0, 0, 320, 112, '#eccda7');
+  for (let x = 4; x < 320; x += 26) r(x, 0, 10, 96, '#f2d8b4');
+  r(0, 92, 320, 4, '#d3a67a');
+  r(0, 96, 320, 16, '#e5c39c');
+
+  // window with a dusk sky
+  r(24, 10, 96, 82, '#7a4d31');
+  r(29, 15, 86, 72, '#2b2f4c');
+  r(29, 45, 86, 42, '#453b54');
+  r(29, 70, 86, 17, '#6a4e5e');
+  [[36,25],[54,20],[80,28],[100,22],[44,36],[70,40],[104,34],[38,52],[92,48],[60,56],[108,58]]
+    .forEach(([x, y]) => r(x, y, 1, 1, '#f6e8c0'));
+  r(96, 20, 7, 3, '#f7e8bb'); r(93, 23, 13, 6, '#f7e8bb'); r(96, 29, 7, 3, '#f7e8bb');
+  r(29, 74, 86, 13, '#241f31');
+  r(38, 68, 11, 7, '#241f31'); r(62, 64, 13, 11, '#241f31'); r(88, 70, 10, 5, '#241f31');
+  r(44, 78, 4, 3, '#f2b95e'); r(70, 78, 4, 3, '#f2b95e'); r(94, 79, 4, 2, '#f2b95e');
+  r(70, 15, 3, 72, '#7a4d31'); r(29, 49, 86, 3, '#7a4d31');
+  r(20, 92, 104, 4, '#a56e44'); r(20, 96, 104, 2, '#8a5a38');
+
+  // chalkboard menu
+  r(130, 22, 40, 42, '#5b3b2e');
+  r(133, 25, 34, 36, '#35443d');
+  r(138, 32, 24, 2, '#d6c8a8'); r(138, 38, 18, 2, '#d6c8a8');
+  r(138, 44, 22, 2, '#d6c8a8'); r(138, 50, 14, 2, '#d6c8a8');
+  r(130, 64, 40, 3, '#7a5238');
+
+  // shelf with jars and a plant
+  r(184, 50, 118, 4, '#a56e44');
+  r(184, 54, 118, 3, '#7d4f30');
+  r(192, 32, 14, 18, '#d8b184'); r(192, 30, 14, 2, '#b98a5c'); r(194, 34, 10, 8, '#6b4326');
+  r(212, 36, 11, 14, '#e7cda8'); r(212, 34, 11, 2, '#c9a97e');
+  r(228, 38, 9, 12, '#e7cda8'); r(228, 36, 9, 2, '#c9a97e');
+  r(242, 32, 13, 18, '#cfae83'); r(242, 30, 13, 2, '#b98a5c');
+  r(270, 36, 7, 14, '#7e9a63'); r(268, 42, 11, 3, '#6f8b57'); r(273, 30, 5, 8, '#8aa66d');
+  r(266, 48, 15, 3, '#b5654a');
+
+  // pendant lamp + glow
+  r(157, 0, 4, 14, '#5a4236');
+  r(151, 14, 16, 3, '#c8704a');
+  r(154, 17, 10, 2, '#b25f3d');
+  r(157, 19, 4, 2, '#ffdf9c');
+  const glow = ctx.createRadialGradient(159, 24, 2, 159, 24, 52);
+  glow.addColorStop(0, 'rgba(255,214,140,0.30)');
+  glow.addColorStop(1, 'rgba(255,214,140,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(104, 0, 112, 90);
+
+  // counter
+  r(0, 110, 320, 9, '#d6a670');
+  r(0, 110, 320, 2, '#eec695');
+  r(0, 119, 320, 3, '#8a5934');
+  r(0, 122, 320, 58, '#a8703f');
+  for (let x = 0; x < 320; x += 44) r(x, 122, 2, 58, '#8f5d36');
+  r(0, 122, 320, 2, 'rgba(74,44,26,0.35)');
+  r(0, 148, 320, 1, 'rgba(74,44,26,0.25)');
+
+  // espresso machine (left)
+  r(26, 72, 76, 38, '#cfc5bb');
+  r(26, 72, 76, 3, '#e8ded4');
+  r(26, 102, 76, 8, '#b3a89e');
+  r(34, 78, 60, 14, '#d98a72');
+  r(34, 78, 60, 2, '#e8a08a');
+  r(60, 84, 7, 7, '#f5ebe0'); r(62, 86, 3, 3, '#6f5647');
+  r(94, 76, 3, 22, '#b3a89e');
+  r(46, 98, 20, 10, '#6f6560');
+  r(40, 106, 34, 4, '#5c524c');
+  r(64, 100, 16, 2, '#4d3529');
+  r(36, 64, 12, 8, '#f2e2c9'); r(52, 64, 12, 8, '#f2e2c9');
+  r(38, 63, 8, 1, '#fdf4e2'); r(54, 63, 8, 1, '#fdf4e2');
+
+  // cake stand (right)
+  r(238, 102, 3, 8, '#c9a06c');
+  r(226, 108, 30, 2, '#d9b58a');
+  r(230, 102, 22, 6, '#e5d0ae');
+  r(234, 94, 14, 8, '#f1ddb6');
+  r(234, 94, 14, 3, '#f2b3a0');
+  r(236, 90, 2, 2, '#e58f7d');
+  r(228, 86, 26, 16, 'rgba(214,238,243,0.22)');
+  r(228, 86, 26, 1, 'rgba(232,248,252,0.45)');
+  r(240, 84, 3, 2, '#e5d0ae');
+
+  // warm vignette
+  const vg = ctx.createRadialGradient(160, 118, 50, 160, 118, 240);
+  vg.addColorStop(0, 'rgba(40,20,12,0)');
+  vg.addColorStop(1, 'rgba(40,20,12,0.35)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, 320, 180);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Drink sprites (40 x 40 logical pixels, shared baseline on row 36)
+ * ------------------------------------------------------------------ */
+
+function steam(ctx, r) {
+  const c = 'rgba(255,246,224,0.38)';
+  r(12, 5, 1, 2, c); r(13, 2, 1, 2, c); r(11, 8, 1, 1, c);
+  r(25, 7, 1, 2, c); r(26, 4, 1, 2, c); r(24, 10, 1, 1, c);
+}
+
+function drawMugTopping(ctx, a, r) {
+  const cream = '#fdf4e2', creamShadow = '#ecd9bd';
+  switch (a.topping) {
+    case 'heart':
+      r(14, 12, 4, 2, '#fdf3df'); r(20, 12, 4, 2, '#fdf3df');
+      r(15, 14, 8, 1, '#fdf3df');
+      r(16, 15, 6, 1, '#fdf3df'); r(17, 16, 4, 1, '#fdf3df');
+      r(12, 14, 2, 1, '#8f5f38'); r(24, 15, 2, 1, '#8f5f38');
+      break;
+    case 'foam':
+      r(14, 10, 12, 3, cream);
+      r(16, 8, 8, 2, cream);
+      r(17, 7, 5, 1, cream);
+      r(12, 12, 15, 1, creamShadow);
+      [[13,8],[20,7],[23,10],[15,9],[21,8],[17,6]].forEach(([x, y]) => r(x, y, 1, 1, '#8a5a3c'));
+      break;
+    case 'dot':
+      r(15, 12, 6, 2, '#fffaf0');
+      r(17, 14, 3, 2, '#fffaf0');
+      r(12, 15, 2, 1, '#e6cda9');
+      break;
+    case 'whip':
+      r(14, 9, 11, 3, cream);
+      r(11, 11, 17, 2, cream);
+      r(16, 6, 7, 3, cream);
+      r(18, 4, 3, 2, cream);
+      r(12, 12, 15, 1, creamShadow);
+      [[15,9],[20,8],[18,6],[23,11],[16,7]].forEach(([x, y]) => r(x, y, 1, 1, '#6b3d2a'));
+      break;
+    case 'marshmallow':
+      r(13, 13, 3, 3, '#fffaf1');
+      r(18, 12, 3, 3, '#fffaf1');
+      r(23, 13, 3, 3, '#fffaf1');
+      r(14, 14, 1, 1, '#f0dcd2');
+      r(19, 13, 1, 1, '#f0dcd2');
+      r(13, 16, 3, 1, '#cdb49c'); r(23, 16, 3, 1, '#cdb49c');
+      r(21, 15, 2, 1, '#e6d3c4');
+      break;
+    case 'chai':
+      r(12, 13, 15, 1, '#f3e1c3');
+      [[19,5],[20,6],[20,7],[21,8],[21,9],[22,10],[22,11],[23,12]].forEach(([x, y]) => r(x, y, 2, 2, '#9a5f34'));
+      [[19,5],[20,7],[21,9],[22,11]].forEach(([x, y]) => r(x, y, 1, 1, '#c1834c'));
+      r(14, 8, 2, 1, '#7a5a3a'); r(13, 9, 4, 1, '#7a5a3a');
+      r(15, 7, 1, 1, '#7a5a3a'); r(15, 10, 1, 1, '#7a5a3a');
+      break;
+    case 'crema':
+      r(9, 12, 19, 1, '#c08a52');
+      r(10, 13, 17, 1, '#8a5a34');
+      r(11, 14, 15, 2, '#3f2417');
+      break;
+    default:
+      break;
+  }
+}
+
+function drawMug(ctx, a) {
+  const cup = a.cup || '#f2e2c9';
+  const light = shade(cup, 1.12);
+  const dark = shade(cup, 0.84);
+  const darker = shade(cup, 0.7);
+  const OUT = '#4d3529';
+  const r = painter(ctx);
+
+  if (a.steam) steam(ctx, r);
+
+  r(8, 38, 25, 1, 'rgba(58,36,26,0.20)');
+  r(11, 37, 19, 1, 'rgba(58,36,26,0.24)');
+
+  // saucer
+  r(4, 35, 32, 2, dark);
+  r(5, 34, 30, 1, cup);
+  r(8, 36, 24, 1, darker);
+
+  // handle loop
+  r(29, 16, 7, 1, OUT);
+  r(35, 17, 1, 10, OUT);
+  r(29, 26, 7, 1, OUT);
+  r(30, 17, 5, 1, cup);
+  r(34, 18, 1, 8, dark);
+  ctx.clearRect(30, 18, 4, 8);
+
+  // cup body with a rounded foot
+  r(7, 10, 23, 23, OUT);
+  r(8, 11, 21, 20, cup);
+  r(9, 31, 19, 1, cup);
+  r(8, 31, 21, 2, dark);
+  r(9, 12, 2, 18, light);
+  r(26, 12, 3, 19, dark);
+  r(28, 13, 1, 17, darker);
+
+  // open rim and the drink surface
+  const surface = a.surface || a.liquid || '#c79a6b';
+  r(8, 10, 21, 1, light);
+  r(9, 11, 19, 1, darker);
+  r(9, 12, 19, 5, surface);
+  r(9, 12, 19, 1, shade(surface, 1.1));
+  r(9, 16, 19, 2, shade(surface, 0.8));
+  r(7, 11, 1, 2, light);
+  r(28, 11, 1, 2, dark);
+
+  drawMugTopping(ctx, a, r);
+}
+
+function drawGlass(ctx, a) {
+  const OUT = '#5f7d86';
+  const r = painter(ctx);
+
+  r(10, 37, 22, 1, 'rgba(58,36,26,0.22)');
+  r(13, 36, 16, 1, 'rgba(58,36,26,0.18)');
+
+  // liquid (optional two-tone layering)
+  const liquid = a.liquid || '#8d5636';
+  const topY = 10, splitY = 19;
+  if (a.liquid2) {
+    r(12, splitY, 17, 34 - splitY, a.liquid2);
+    r(12, topY, 17, splitY - topY, liquid);
+    for (let i = 0; i < 9; i++) {
+      r(12 + i, splitY - 1 + (i % 2), 1, 2, i % 2 ? a.liquid2 : liquid);
+    }
+  } else {
+    r(12, topY, 17, 34 - topY, liquid);
+  }
+  r(12, topY, 17, 1, shade(liquid, 1.18));
+  r(12, topY + 1, 17, 2, 'rgba(226,244,246,0.14)');
+
+  // ice cubes
+  (a.ice || []).forEach(([x, y]) => {
+    r(x, y, 5, 5, 'rgba(250,255,255,0.55)');
+    r(x + 1, y + 1, 3, 1, 'rgba(255,255,255,0.92)');
+    r(x + 1, y + 4, 3, 1, 'rgba(196,226,232,0.85)');
+    r(x + 4, y + 1, 1, 3, 'rgba(210,238,242,0.8)');
+  });
+
+  // glass outline and base
+  r(11, 8, 1, 27, OUT);
+  r(29, 8, 1, 27, OUT);
+  r(11, 35, 19, 2, OUT);
+  r(12, 34, 17, 1, 'rgba(240,252,253,0.6)');
+  r(11, 8, 19, 1, '#d9eef1');
+  r(13, 11, 1, 21, 'rgba(255,255,255,0.45)');
+  r(10, 16, 1, 3, 'rgba(232,248,251,0.5)');
+  r(10, 24, 1, 2, 'rgba(232,248,251,0.4)');
+
+  // lemon wedge on the rim
+  if (a.topping === 'lemon') {
+    r(23, 6, 5, 1, '#f6d24a');
+    r(21, 7, 9, 1, '#f6d24a');
+    r(20, 8, 11, 2, '#f6d24a');
+    r(22, 7, 7, 1, '#fbf0b0');
+    r(21, 8, 9, 2, '#fbf0b0');
+    r(25, 7, 1, 3, '#f2d24b');
+    r(22, 8, 1, 2, '#f2d24b');
+  }
+
+  // straw
+  if (a.straw) {
+    const segs = [[18, 2], [18, 4], [19, 6], [19, 8], [20, 10], [20, 12], [21, 14]];
+    segs.forEach(([x, y], i) => {
+      r(x, y, 2, 3, a.straw);
+      if (i % 2 === 0) r(x + 1, y + 1, 1, 1, shade(a.straw, 1.3));
+    });
+  }
+}
+
+function drawDemitasse(ctx, a) {
+  const cup = a.cup || '#f0e2cd';
+  const light = shade(cup, 1.1);
+  const dark = shade(cup, 0.84);
+  const darker = shade(cup, 0.68);
+  const OUT = '#4d3529';
+  const r = painter(ctx);
+
+  if (a.steam !== false) steam(ctx, r);
+
+  r(9, 38, 23, 1, 'rgba(58,36,26,0.2)');
+  r(12, 37, 17, 1, 'rgba(58,36,26,0.24)');
+
+  // saucer
+  r(5, 35, 30, 2, dark);
+  r(6, 34, 28, 1, cup);
+  r(9, 36, 22, 1, darker);
+
+  // handle loop
+  r(27, 23, 4, 1, OUT);
+  r(30, 24, 1, 5, OUT);
+  r(27, 28, 4, 1, OUT);
+  r(28, 24, 3, 1, cup);
+  r(29, 25, 1, 3, dark);
+  ctx.clearRect(28, 25, 1, 3);
+
+  // body
+  r(12, 22, 17, 12, OUT);
+  r(13, 23, 15, 10, cup);
+  r(13, 31, 15, 1, dark);
+  r(14, 24, 2, 7, light);
+  r(25, 24, 2, 7, dark);
+
+  // rim + coffee + crema
+  r(13, 23, 15, 1, darker);
+  r(13, 24, 15, 2, '#4a2a1c');
+  r(14, 24, 13, 1, '#b07a44');
+  r(15, 25, 11, 1, '#7a4a2a');
+}
+
+const drinkDrawers = { mug: drawMug, glass: drawGlass, demitasse: drawDemitasse };
+
+function drawDrink(canvas, art) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 40, 40);
+  drinkDrawers[art.shape](ctx, art);
+}
+
+/* ------------------------------------------------------------------ *
+ *  The drink bank
+ * ------------------------------------------------------------------ */
+
+const DRINKS = {
+  latte: {
+    name: 'Latte',
+    art: { shape: 'mug', cup: '#e0c69c', surface: '#b07c4c', topping: 'heart', steam: true },
+    explanation: 'A latte is espresso with a long pour of steamed milk in the café\u2019s biggest hot cup, finished with only a thin layer of foam \u2014 and it is the best seller.'
+  },
+  cappuccino: {
+    name: 'Cappuccino',
+    art: { shape: 'mug', cup: '#ddd7c7', surface: '#f7ecd8', topping: 'foam', steam: true },
+    explanation: 'A cappuccino is espresso and milk under a thick, airy cap of foam, often dusted with cocoa \u2014 the familiar, safe order for a guest who is not sure yet.'
+  },
+  flatwhite: {
+    name: 'Flat White',
+    art: { shape: 'mug', cup: '#e4e0d3', surface: '#f4e8cf', topping: 'dot', steam: true },
+    explanation: 'A flat white is a smaller milk coffee with velvety microfoam instead of a thick cap, the choice of regulars who want the espresso to speak louder.'
+  },
+  mocha: {
+    name: 'Mocha',
+    art: { shape: 'mug', cup: '#d9bf9c', surface: '#5b3423', topping: 'whip' },
+    explanation: 'A mocha is espresso, steamed milk and chocolate in one cup, crowned with whipped cream. Dessert at ten in the morning.'
+  },
+  hotchoc: {
+    name: 'Hot Chocolate',
+    art: { shape: 'mug', cup: '#d2b795', surface: '#4a2a1c', topping: 'marshmallow' },
+    explanation: 'A hot chocolate is melted chocolate and steamed milk with no coffee at all \u2014 the café\u2019s biggest non-coffee seller, marshmallows included.'
+  },
+  chai: {
+    name: 'Chai Latte',
+    art: { shape: 'mug', cup: '#e4cda6', surface: '#d09550', topping: 'chai', steam: true },
+    explanation: 'A chai latte is strong spiced tea with steamed milk, no coffee, and the cinnamon stick and star anise on the foam give it away.'
+  },
+  americano: {
+    name: 'Americano / Long Black',
+    art: { shape: 'mug', cup: '#d8cdba', surface: '#4a2b1c', topping: 'crema', steam: true },
+    explanation: 'An americano (or long black) is espresso with hot water, no milk, served in a full-size cup with a thin layer of crema.'
+  },
+  espresso: {
+    name: 'Espresso / Short Black',
+    art: { shape: 'demitasse', cup: '#f0e2cd' },
+    explanation: 'An espresso (or short black) is one tiny, concentrated shot \u2014 the two-minute drink of regulars standing at the bar.'
+  },
+  icedlatte: {
+    name: 'Iced Latte',
+    art: { shape: 'glass', liquid: '#8d5636', liquid2: '#ecd9bd', straw: '#c86b52',
+           ice: [[13,13],[21,16],[15,22],[22,26],[16,29]] },
+    explanation: 'An iced latte is a shot of espresso and cold milk over ice in a tall glass \u2014 the café\u2019s summer best seller.'
+  },
+  coldbrew: {
+    name: 'Cold Brew',
+    art: { shape: 'glass', liquid: '#3c2418',
+           ice: [[13,12],[21,15],[15,21],[22,25],[16,28]] },
+    explanation: 'Cold brew steeps coffee grounds in cold water for hours, then goes over ice as a smooth, dark, black drink.'
+  },
+  icedmatcha: {
+    name: 'Iced Matcha',
+    art: { shape: 'glass', liquid: '#8fb055', liquid2: '#d9e5b6', straw: '#5f9c74',
+           ice: [[13,14],[21,17],[15,23],[22,27]] },
+    explanation: 'Iced matcha is green tea powder whisked with water, poured over ice and milk \u2014 no coffee, and the café\u2019s fastest-growing order.'
+  },
+  icedtea: {
+    name: 'Iced Tea',
+    art: { shape: 'glass', liquid: '#d19046', liquid2: '#b56f2f', straw: '#d76b52', topping: 'lemon',
+           ice: [[13,13],[22,17],[15,23],[21,28]] },
+    explanation: 'Iced tea is chilled peach or lemon tea over ice: no coffee, no milk, just something cold and sweet.'
+  }
+};
+
+/* Each question: one answer plus two plausible alternatives, with three
+   clues that together separate the answer from both of them. */
+const QUESTIONS = [
+  {
+    correct: 'latte',
+    options: ['latte', 'cappuccino', 'flatwhite'],
+    clues: [
+      'The morning regulars barely glance at the menu; the barista has their usual ready before they reach the counter.',
+      'It arrives in the café\u2019s biggest hot cup, mostly steamed milk with just a thin cap of foam.',
+      'It is the best-selling milk coffee here \u2014 the till rings it up more than any other drink.'
+    ]
+  },
+  {
+    correct: 'cappuccino',
+    options: ['cappuccino', 'latte', 'mocha'],
+    clues: [
+      'When a guest hovers at the counter and asks for something familiar, the barista reaches for the same cup every time.',
+      'It is milk coffee with a deep, thick cap of foam \u2014 far thicker than the café\u2019s other milk drinks.',
+      'A dusting of cocoa sits on the foam, but there is no chocolate stirred into the cup.'
+    ]
+  },
+  {
+    correct: 'flatwhite',
+    options: ['flatwhite', 'latte', 'cappuccino'],
+    clues: [
+      'Two regulars at the end of the bar swear this is the proper way to drink coffee, a habit they picked up in Melbourne and London.',
+      'It is a small milk coffee with a thin layer of silky microfoam, not a thick foam cap.',
+      'People order it when they want a stronger espresso taste under the milk.'
+    ]
+  },
+  {
+    correct: 'mocha',
+    options: ['mocha', 'hotchoc', 'chai'],
+    clues: [
+      'Around ten in the morning the pastry case is still full, but half the room wants dessert anyway.',
+      'It is built with a shot of espresso and steamed milk, with chocolate stirred right into the cup.',
+      'Whipped cream and a dusting of cocoa go on top.'
+    ]
+  },
+  {
+    correct: 'hotchoc',
+    options: ['hotchoc', 'mocha', 'chai'],
+    clues: [
+      'In the evening, the tables with kids order the same thing as the adults, and nobody worries about caffeine.',
+      'It is real chocolate melted into steamed milk \u2014 there is no coffee and no tea in it.',
+      'It is the café\u2019s biggest non-coffee seller, and it comes with marshmallows on top.'
+    ]
+  },
+  {
+    correct: 'icedlatte',
+    options: ['icedlatte', 'coldbrew', 'icedtea'],
+    clues: [
+      'By July the ice bin is empty by noon and every patio table is taken.',
+      'It is a shot of espresso and cold milk poured over ice in a tall glass.',
+      'In summer it outsells every hot coffee on the menu, including the big morning mug.'
+    ]
+  },
+  {
+    correct: 'coldbrew',
+    options: ['coldbrew', 'icedlatte', 'icedtea'],
+    clues: [
+      'The barista sets it up the night before, and the big glass jar sits at the back like a science experiment.',
+      'Coffee grounds steep in cold water for hours \u2014 no heat is involved at any point.',
+      'It is served black over ice, and it is one of the few drinks here with a small extra charge.'
+    ]
+  },
+  {
+    correct: 'icedmatcha',
+    options: ['icedmatcha', 'icedlatte', 'icedtea'],
+    clues: [
+      'The younger crowd photographs this one before the first sip; the colour does all the work.',
+      'Green tea powder is whisked with water, then poured over ice and milk.',
+      'It is the fastest-growing order on the menu, and there is no coffee in it.'
+    ]
+  },
+  {
+    correct: 'icedtea',
+    options: ['icedtea', 'icedmatcha', 'coldbrew'],
+    clues: [
+      'On the hottest afternoons the pitcher on the counter is emptied almost as fast as the staff can fill it.',
+      'It is chilled peach or lemon tea poured over ice \u2014 no coffee, no milk, no powder.',
+      'It is the tall, sweet, light drink people order when they want something cool and simple.'
+    ]
+  },
+  {
+    correct: 'chai',
+    options: ['chai', 'hotchoc', 'latte'],
+    clues: [
+      'The smell reaches the door before the cup does \u2014 warm spice on a rainy afternoon.',
+      'It is strong spiced tea, not coffee, topped up with steamed milk.',
+      'A cinnamon stick and a star anise float on the foam.'
+    ]
+  },
+  {
+    correct: 'espresso',
+    options: ['espresso', 'americano', 'coldbrew'],
+    clues: [
+      'The regulars at the bar do not take a table \u2014 they stand, sip, and are gone in two minutes.',
+      'It is a tiny cup holding one concentrated shot: no milk and no added water.',
+      'It is the shortest drink on the menu and comes with a little glass of fizzy water.'
+    ]
+  },
+  {
+    correct: 'americano',
+    options: ['americano', 'espresso', 'coldbrew'],
+    clues: [
+      'It is ordered at every hour here \u2014 first thing, after lunch, and right before closing.',
+      'It is espresso with hot water added, so there is no milk in the cup at all.',
+      'It arrives in a full-size cup, black, with a thin layer of crema on top.'
+    ]
+  }
+];
+
+/* ------------------------------------------------------------------ *
+ *  Game state
+ * ------------------------------------------------------------------ */
+
+const starSVG = (filled, size) =>
+  `<svg class="star ${filled ? 'filled' : 'empty'}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">` +
+  '<polygon points="12,1.5 15.1,8.6 22.2,9.2 16.8,13.9 18.4,21.2 12,17.2 5.6,21.2 7.2,13.9 1.8,9.2 8.9,8.6"/></svg>';
+
+const state = {
+  rounds: [],
+  roundIndex: 0,
+  optionIndex: 0,
+  score: 0,
+  answered: false,
+  introSeen: false
+};
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const currentQuestion = () => state.rounds[state.roundIndex];
+
+function showScreen(name) {
+  ['title', 'game', 'results'].forEach((screen) => {
+    $('#screen-' + screen).hidden = screen !== name;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderHudStars() {
+  $('#hudStars').innerHTML = [0, 1, 2].map((i) => starSVG(i < state.score, 18)).join('');
+}
+
+function refreshDrinkFrame() {
+  const q = currentQuestion();
+  const id = q.options[state.optionIndex];
+  drawDrink($('#drinkCanvas'), DRINKS[id].art);
+  $('#drinkName').textContent = DRINKS[id].name;
+  $('#optionCounter').textContent = `${state.optionIndex + 1} / ${q.options.length}`;
+  const dots = $('#dots');
+  dots.innerHTML = '';
+  q.options.forEach((_, i) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i === state.optionIndex ? ' active' : '');
+    dots.appendChild(dot);
+  });
+}
+
+function loadRound() {
+  const q = currentQuestion();
+  state.optionIndex = 0;
+  state.answered = false;
+
+  $('#roundNum').textContent = state.roundIndex + 1;
+
+  const list = $('#clueList');
+  list.innerHTML = '';
+  q.clues.forEach((text, i) => {
+    const li = document.createElement('li');
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = i + 1;
+    const body = document.createElement('span');
+    body.textContent = text;
+    li.append(num, body);
+    list.appendChild(li);
+  });
+
+  $('#chooseBtn').hidden = false;
+  $('#chooseBtn').disabled = false;
+  $('#resultCard').hidden = true;
+  $('#prevDrink').disabled = false;
+  $('#nextDrink').disabled = false;
+  $('#drinkCanvas').classList.remove('swap-left', 'swap-right');
+
+  refreshDrinkFrame();
+}
+
+function browse(dir) {
+  if (state.answered) return;
+  const q = currentQuestion();
+  state.optionIndex = (state.optionIndex + dir + q.options.length) % q.options.length;
+  refreshDrinkFrame();
+
+  const canvas = $('#drinkCanvas');
+  canvas.classList.remove('swap-left', 'swap-right');
+  void canvas.offsetWidth; // restart the animation
+  canvas.classList.add(dir > 0 ? 'swap-right' : 'swap-left');
+}
+
+function chooseAnswer() {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = currentQuestion();
+  const chosenId = q.options[state.optionIndex];
+  const isCorrect = chosenId === q.correct;
+  if (isCorrect) state.score++;
+
+  renderHudStars();
+  $('#prevDrink').disabled = true;
+  $('#nextDrink').disabled = true;
+  $('#chooseBtn').hidden = true;
+
+  showResult(isCorrect, chosenId);
+}
+
+function showResult(isCorrect, chosenId) {
+  const q = currentQuestion();
+  const answer = DRINKS[q.correct];
+  const chosen = DRINKS[chosenId];
+
+  const card = $('#resultCard');
+  card.className = 'result-card ' + (isCorrect ? 'good' : 'bad');
+  $('#resultBadge').textContent = isCorrect ? '\u2605' : '\u2715';
+  $('#resultTitle').textContent = isCorrect ? 'Correct!' : 'Not quite.';
+  $('#resultLine').textContent = isCorrect
+    ? 'That\u2019s the one \u2014 one star for you.'
+    : `You chose the ${chosen.name}. The answer was the ${answer.name}.`;
+  $('#answerName').textContent = answer.name;
+  $('#answerNote').textContent = answer.explanation;
+  drawDrink($('#answerDrink'), answer.art);
+  $('#nextRoundBtn').textContent = state.roundIndex < 2 ? 'Next Round' : 'See Results';
+
+  card.hidden = false;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function nextRound() {
+  if (state.roundIndex < 2) {
+    state.roundIndex++;
+    loadRound();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  showScreen('results');
+  $('#bigStars').innerHTML = [0, 1, 2].map((i) => starSVG(i < state.score, 56)).join('');
+  $('#scoreLine').textContent = `You earned ${state.score} of 3 stars.`;
+  const note = $('#scoreNote');
+  if (state.score === 3) note.textContent = 'A perfect run \u2014 the café would hire you on the spot.';
+  else if (state.score === 2) note.textContent = 'So close! One more run and you might fill all three.';
+  else if (state.score === 1) note.textContent = 'One star saved. Three clues are easier the second time.';
+  else note.textContent = 'No stars this time \u2014 the coffee is still warm for another round.';
+}
+
+function startRun() {
+  state.rounds = shuffle(QUESTIONS).slice(0, 3).map((q) => ({
+    clues: q.clues.slice(),
+    correct: q.correct,
+    options: shuffle(q.options.slice())
+  }));
+  state.roundIndex = 0;
+  state.score = 0;
+  state.answered = false;
+
+  renderHudStars();
+  showScreen('game');
+  loadRound();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Wire it up
+ * ------------------------------------------------------------------ */
+
+drawScene($('#titleScene'));
+drawScene($('#gameScene'));
+drawScene($('#resultsScene'));
+drawDrink($('#titleDrink'), DRINKS.latte.art);
+renderHudStars();
+
+$('#startBtn').addEventListener('click', () => {
+  if (!state.introSeen) {
+    state.introSeen = true;
+    $('#introOverlay').hidden = false;
+  } else {
+    startRun();
+  }
+});
+
+$('#introOk').addEventListener('click', () => {
+  $('#introOverlay').hidden = true;
+  startRun();
+});
+
+$('#prevDrink').addEventListener('click', () => browse(-1));
+$('#nextDrink').addEventListener('click', () => browse(1));
+$('#chooseBtn').addEventListener('click', chooseAnswer);
+$('#nextRoundBtn').addEventListener('click', nextRound);
+$('#againBtn').addEventListener('click', startRun);
+
+document.addEventListener('keydown', (event) => {
+  if ($('#screen-game').hidden || state.answered) return;
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    browse(-1);
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    browse(1);
+  }
+});
+
+</script>
+</body>
+</html>
