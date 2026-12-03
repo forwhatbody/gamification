@@ -189,10 +189,12 @@
     shop: 'aroma_cafe'
   };
 
-  // اتصال به سوپابیس
-  const db = "https://jeycbpgsesjwwyvrsqou.supabase.co"
+   // اتصال به سوپابیس
+  const db = window.supabase.createClient(
+    "https://jeycbpgsesjwwyvrsqou.supabase.co",
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI"
   );
+
 
   // ===================== دیکشنری ۳ زبانه UI =====================
   const UI = {
