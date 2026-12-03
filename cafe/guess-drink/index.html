@@ -87,8 +87,8 @@
       background: #553a26;
     }
     .status {
-      font-weight: bold;
       margin-top: 10px;
+      font-weight: bold;
     }
     .hidden {
       display: none;
@@ -107,12 +107,12 @@
       color: #a33b20;
       margin: 10px 0;
     }
-    input[type="tel"], input[type="email"] {
+    input[type="text"], input[type="email"] {
       width: 80%;
       padding: 10px;
       margin: 10px 0;
-      border: 1px solid #c2a68c;
       border-radius: 8px;
+      border: 1px solid #c2a68c;
       box-sizing: border-box;
       text-align: center;
       font-size: 14px;
@@ -123,8 +123,8 @@
       border: none;
       padding: 10px 20px;
       border-radius: 8px;
-      font-weight: bold;
       cursor: pointer;
+      font-weight: bold;
     }
     .btn-submit:disabled {
       background: #a5d6a7;
@@ -140,38 +140,41 @@
 <body>
 
 <div class="card">
-  <div class="lang-switcher" id="langBox"></div>
+  <div class="lang-switcher" id="langSwitcher"></div>
 
   <h1 id="uiTitle">Cozy Café</h1>
-  <p id="uiDesc" style="font-size: 0.85rem; color: #666;"></p>
+  <p id="uiDesc">Read clues and guess!</p>
 
-  <div id="gameScreen">
-    <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-      <span id="roundCounter">Round 1 / 3</span>
-      <span id="starCounter">Stars: 0 ⭐</span>
+  <div id="gameSection">
+    <div>
+      <span id="uiRoundLabel">Round</span> <span id="roundNum">1</span> / 3 &nbsp;|&nbsp; 
+      <span id="uiStarsLabel">Stars</span>: <span id="stars">0</span> ⭐
     </div>
-
-    <div class="clue-box" id="clueContainer"></div>
-    <div class="options" id="optionsContainer"></div>
-    <p class="status" id="statusMsg"></p>
+    
+    <div class="clue-box" id="clueBox"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="status" id="statusBox"></div>
   </div>
 
-  <div id="endScreen" class="hidden">
+  <div id="endSection" class="hidden">
     <h2 id="endTitle">Closing Time!</h2>
-    <p id="endDesc"></p>
-
+    <p id="endMsg"></p>
+    
     <div id="voucherClaimSection" class="hidden">
-      <input type="tel" id="userPhone" class="hidden" />
+      <!-- ورودی شماره به صورت text برای سازگاری کامل با کیبوردها -->
+      <input type="text" id="userPhone" class="hidden" />
       <input type="email" id="userEmail" class="hidden" />
-      <br />
+      <br/>
       <button class="btn-submit" id="btnClaim" onclick="claimVoucher()">Get Voucher</button>
       <div id="dbError" class="err-msg hidden"></div>
     </div>
 
-    <div id="voucherSection" class="voucher-card hidden">
-      <p style="margin:0; font-weight:bold;" id="uiVoucherLabel">FREE DRINK VOUCHER</p>
-      <div class="code" id="voucherCode">...</div>
-      <p style="font-size:0.8rem; margin:0;" id="uiVoucherInstruction">Show this code to the barista!</p>
+    <div id="voucherSection" class="hidden">
+      <div class="voucher-card">
+        <h3 id="uiVoucherLabel" style="margin:0 0 5px 0;">★ FREE VOUCHER ★</h3>
+        <div class="code" id="voucherCode">---</div>
+        <p id="uiVoucherInstruction" style="font-size:0.85rem; margin:0;"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -179,7 +182,7 @@
 <script>
   // ===================== تنظیمات بازی =====================
   // کشور را مشخص کنید: 'iran' یا 'turkey' یا 'other'
-  let CONFIG = {
+  const CONFIG = {
     country: 'iran',
     business: 'cafe',
     game: 'guess-drink',
@@ -189,11 +192,10 @@
   // اتصال به سوپابیس
   const db = window.supabase.createClient(
     "https://jeycbpgsesjwwyvrsqou.supabase.co",
-    "sb_publishable_Fz_lO1xZ4-b4Xl3wL-e88Q_9zB0n0jC"
+    "GAPGPTMASKTOKENnrbeov853dX0X"
   );
 
-  let currentLang = 'en';
-
+  // ===================== دیکشنری ۳ زبانه UI =====================
   const UI = {
     fa: {
       title: "کافه دنج",
@@ -211,7 +213,7 @@
       correct: "آفرین! درست بود ✨",
       wrong: "اشتباه بود! نوشیدنی درست این بود: ",
       errInput: "لطفاً شماره موبایل را وارد کنید.",
-      errDb: "خطا در ثبت اطلاعات در دیتابیس. دوباره تلاش کنید."
+      errDb: "خطا در ثبت اطلاعات در دیتابیس."
     },
     tr: {
       title: "Huzurlu Kafe",
@@ -252,6 +254,7 @@
     }
   };
 
+  // ===================== اطلاعات سوالات =====================
   const DRINKS = [
     {
       name: { en: "Latte", fa: "لاته", tr: "Latte" },
@@ -271,72 +274,73 @@
       clues: {
         fa: ["من کوچک اما بسیار پرانرژی و قوی هستم.", "روی سطح من یک لایه فوم طلایی به نام 'کرما' وجود دارد.", "ایتالیایی‌ها من را سریع و پای کانتر می‌نوشند."],
         tr: ["Küçüğüm ama inanılmaz sert ve enerjik bir yapım var.", "Üzerimde 'krema' denen altın rengi bir köpük tabakası bulunur.", "İtalyanlar beni ayakta ve tek yudumda içer."],
-        en: ["I am tiny, but pack a very serious punch.", "I wear a golden-brown crown called 'crema'.", "Italians often drink me in a single gulp while standing at the bar."]
+        en: ["I am tiny, but pack a very serious punch.", "I wear a golden-brown crema blanket on top.", "People often drink me in a single gulp at the counter."]
       },
       options: {
-        fa: ["کاپوچینو", "موکا", "اسپرسو", "فلت وایت"],
-        tr: ["Cappuccino", "Mocha", "Espresso", "Flat White"],
-        en: ["Cappuccino", "Mocha", "Espresso", "Flat White"]
+        fa: ["کاپوچینو", "موکا", "اسپرسو", "لاته"],
+        tr: ["Kapuçino", "Mocha", "Espresso", "Latte"],
+        en: ["Cappuccino", "Mocha", "Espresso", "Latte"]
       }
     },
     {
       name: { en: "Cold Brew", fa: "کلد برو", tr: "Cold Brew" },
       clues: {
-        fa: ["من هرگز با آب داغ یا حرارت تماس نداشته‌ام.", "آماده‌شدن من بین ۱۲ تا ۲۴ ساعت در آب سرد زمان برده است.", "طعم من فوق‌العاده نرم و اسیدیته پایینی دارم."],
-        tr: ["Sıcak su veya ısıyla hiçbir zaman temas etmedim.", "Damla damla soğuk suyla demlenmem 12 ila 24 saat sürer.", "Tadım çok yumuşaktır ve asiditem düşüktür."],
-        en: ["I was born cold and never touched boiling water.", "I took my sweet time—steeping patiently for 12 to 24 hours.", "I am super smooth with almost no bitterness."]
+        fa: ["تهیه من ساعت‌ها طول می‌کشد، گاهی تا یک روز کامل!", "من هرگز با آب داغ تماس نداشته‌ام.", "من بسیار خنک، ملایم و کم‌اسید سرو می‌شوم."],
+        tr: ["Hazırlanmam saatler sürer, bazen tam bir gün!", "Sıcak suyla hiç temas etmem.", "Buz gibi, yumuşak içimli ve az asitli servis edilirim."],
+        en: ["I take hours to make, sometimes a whole night of steeping.", "Hot water has never touched my grounds.", "I am poured over ice with a smooth, low-acid taste."]
       },
       options: {
-        fa: ["آیس لاته", "فراپه", "کلد برو", "آمریکانو"],
-        tr: ["Buzlu Latte", "Frappe", "Cold Brew", "Americano"],
-        en: ["Iced Latte", "Frappé", "Cold Brew", "Americano"]
+        fa: ["آیس لاته", "کلد برو", "آمریکانو", "اسپرسو"],
+        tr: ["Buzlu Latte", "Cold Brew", "Americano", "Espresso"],
+        en: ["Iced Latte", "Cold Brew", "Americano", "Espresso"]
       }
     }
   ];
 
+  // متغیرهای وضعیت
+  let currentLang = 'en';
   let currentRound = 0;
   let score = 0;
+  let isAnswering = false;
+
+  // تعیین زبان‌های مجاز بر اساس کشور
+  function getSupportedLangs() {
+    if (CONFIG.country === 'iran') return ['fa', 'en'];
+    if (CONFIG.country === 'turkey') return ['tr', 'en'];
+    return ['en'];
+  }
 
   function initLang() {
-    const box = document.getElementById('langBox');
-    box.innerHTML = '';
+    const langs = getSupportedLangs();
+    currentLang = langs[0];
 
-    let allowed = [];
-    if (CONFIG.country === 'iran') {
-      allowed = ['fa', 'en'];
-      currentLang = 'fa';
-    } else if (CONFIG.country === 'turkey') {
-      allowed = ['tr', 'en'];
-      currentLang = 'tr';
-    } else {
-      allowed = ['en'];
-      currentLang = 'en';
+    const switcher = document.getElementById('langSwitcher');
+    switcher.innerHTML = '';
+    
+    if (langs.length > 1) {
+      langs.forEach(lang => {
+        const btn = document.createElement('button');
+        btn.className = `lang-btn ${lang === currentLang ? 'active' : ''}`;
+        btn.id = `langBtn_${lang}`;
+        btn.innerText = lang.toUpperCase();
+        btn.onclick = () => setLanguage(lang);
+        switcher.appendChild(btn);
+      });
     }
-
-    allowed.forEach(l => {
-      const btn = document.createElement('button');
-      btn.className = `lang-btn ${l === currentLang ? 'active' : ''}`;
-      btn.innerText = l.toUpperCase();
-      btn.onclick = () => setLang(l);
-      box.appendChild(btn);
-    });
-
-    applyLang();
+    applyLanguage();
   }
 
-  function setLang(l) {
-    currentLang = l;
-    document.querySelectorAll('.lang-btn').forEach(b => {
-      b.classList.toggle('active', b.innerText === l.toUpperCase());
-    });
-    applyLang();
-    if (currentRound < DRINKS.length) {
-      loadRound();
-    }
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById(`langBtn_${lang}`);
+    if (activeBtn) activeBtn.classList.add('active');
+    applyLanguage();
   }
 
-  function applyLang() {
+  function applyLanguage() {
     const t = UI[currentLang];
+    
     if (currentLang === 'fa') {
       document.body.classList.add('rtl');
     } else {
@@ -345,100 +349,110 @@
 
     document.getElementById('uiTitle').innerText = t.title;
     document.getElementById('uiDesc').innerText = t.desc;
-    document.getElementById('btnClaim').innerText = t.btnClaim;
+    document.getElementById('uiRoundLabel').innerText = t.round;
+    document.getElementById('uiStarsLabel').innerText = t.stars;
+    document.getElementById('endTitle').innerText = t.endTitle;
     document.getElementById('uiVoucherLabel').innerText = t.voucherLabel;
     document.getElementById('uiVoucherInstruction').innerText = t.voucherInstruction;
+    document.getElementById('btnClaim').innerText = t.btnClaim;
+
+    if (currentRound < DRINKS.length && !document.getElementById('gameSection').classList.contains('hidden')) {
+      renderQuestion();
+    } else if (!document.getElementById('endSection').classList.contains('hidden')) {
+      renderEndScreen();
+    }
   }
 
-  function loadRound() {
-    const t = UI[currentLang];
-    const drink = DRINKS[currentRound];
+  function renderQuestion() {
+    const d = DRINKS[currentRound];
+    document.getElementById('roundNum').innerText = currentRound + 1;
+    document.getElementById('stars').innerText = score;
+    document.getElementById('statusBox').innerText = "";
 
-    document.getElementById('roundCounter').innerText = `${t.round} ${currentRound + 1} / ${DRINKS.length}`;
-    document.getElementById('starCounter').innerText = `${t.stars}: ${score} ⭐`;
-    document.getElementById('statusMsg').innerText = '';
+    const clueBox = document.getElementById('clueBox');
+    clueBox.innerHTML = d.clues[currentLang].map(c => `<p>• ${c}</p>`).join('');
 
-    const clueBox = document.getElementById('clueContainer');
-    clueBox.innerHTML = '';
-    drink.clues[currentLang].forEach(clue => {
-      const p = document.createElement('p');
-      p.innerText = "• " + clue;
-      clueBox.appendChild(p);
-    });
-
-    const optBox = document.getElementById('optionsContainer');
+    const optBox = document.getElementById('optionsBox');
     optBox.innerHTML = '';
-    drink.options[currentLang].forEach((opt, idx) => {
+    d.options[currentLang].forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'opt';
       btn.innerText = opt;
-      btn.onclick = () => handleChoice(idx);
+      btn.onclick = () => handleChoice(opt);
       optBox.appendChild(btn);
     });
+    isAnswering = false;
   }
 
-  function handleChoice(selectedIdx) {
-    const drink = DRINKS[currentRound];
-    const correctIdx = drink.options[currentLang].indexOf(drink.name[currentLang]);
+  function handleChoice(chosen) {
+    if (isAnswering) return;
+    isAnswering = true;
+
     const t = UI[currentLang];
-    const status = document.getElementById('statusMsg');
+    const correctName = DRINKS[currentRound].name[currentLang];
+    const statusBox = document.getElementById('statusBox');
 
-    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
-
-    if (selectedIdx === correctIdx) {
+    if (chosen === correctName) {
       score++;
-      status.innerText = t.correct;
-      status.style.color = '#2e7d32';
+      document.getElementById('stars').innerText = score;
+      statusBox.innerText = t.correct;
+      statusBox.style.color = "#2e7d32";
     } else {
-      status.innerText = t.wrong + drink.name[currentLang];
-      status.style.color = '#c62828';
+      statusBox.innerText = t.wrong + correctName;
+      statusBox.style.color = "#d32f2f";
     }
-
-    document.getElementById('starCounter').innerText = `${t.stars}: ${score} ⭐`;
 
     setTimeout(() => {
       currentRound++;
       if (currentRound < DRINKS.length) {
-        loadRound();
+        renderQuestion();
       } else {
-        showEndScreen();
+        endGame();
       }
-    }, 1400);
+    }, 1800);
   }
 
-  function showEndScreen() {
-    document.getElementById('gameScreen').classList.add('hidden');
-    const end = document.getElementById('endScreen');
-    end.classList.remove('hidden');
+  function endGame() {
+    document.getElementById('gameSection').classList.add('hidden');
+    document.getElementById('endSection').classList.remove('hidden');
+    renderEndScreen();
+  }
 
+  function renderEndScreen() {
     const t = UI[currentLang];
-    document.getElementById('endTitle').innerText = t.endTitle;
-
+    const endMsg = document.getElementById('endMsg');
+    const claimSection = document.getElementById('voucherClaimSection');
     const phoneInp = document.getElementById('userPhone');
     const emailInp = document.getElementById('userEmail');
-    phoneInp.classList.add('hidden');
-    emailInp.classList.add('hidden');
 
     if (score === 3) {
-      document.getElementById('endDesc').innerText = t.perfectMsg;
-      document.getElementById('voucherClaimSection').classList.remove('hidden');
+      endMsg.innerText = t.perfectMsg;
+      claimSection.classList.remove('hidden');
 
-      // منطق توریست و محلی
-      if (currentLang === 'en' && (CONFIG.country === 'iran' || CONFIG.country === 'turkey')) {
-        emailInp.classList.remove('hidden');
-        emailInp.placeholder = t.emailPlaceholder;
-      } else if (CONFIG.country === 'other') {
+      // تصمیم‌گیری هوشمند برای نوع ورودی:
+      // توریست‌ها (زبان انگلیسی) ایمیل وارد می‌کنند؛ کاربران بومی تلفن
+      if (currentLang === 'en') {
+        phoneInp.classList.add('hidden');
         emailInp.classList.remove('hidden');
         emailInp.placeholder = t.emailPlaceholder;
       } else {
+        emailInp.classList.add('hidden');
         phoneInp.classList.remove('hidden');
         phoneInp.placeholder = t.phonePlaceholder;
       }
     } else {
-      document.getElementById('endDesc').innerText = t.failMsg;
+      endMsg.innerText = t.failMsg;
+      claimSection.classList.add('hidden');
     }
   }
 
+  // ===================== تابع تبدیل ارقام فارسی/عربی =====================
+  function toEnDigit(str) {
+    return str.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+              .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  }
+
+  // ===================== ثبت در سوپابیس =====================
   async function claimVoucher() {
     const t = UI[currentLang];
     const phoneInp = document.getElementById('userPhone');
@@ -449,8 +463,10 @@
     errDiv.classList.add('hidden');
     errDiv.innerText = '';
 
-    const phoneVal = phoneInp.classList.contains('hidden') ? null : phoneInp.value.trim();
-    const emailVal = emailInp.classList.contains('hidden') ? null : emailInp.value.trim();
+    // تبدیل شماره به عدد انگلیسی و پاک‌کردن فاصله‌ها
+    let rawPhone = phoneInp.classList.contains('hidden') ? null : phoneInp.value.trim();
+    let phoneVal = rawPhone ? toEnDigit(rawPhone) : null;
+    let emailVal = emailInp.classList.contains('hidden') ? null : emailInp.value.trim();
 
     if (!phoneVal && !emailVal) {
       errDiv.innerText = t.errInput;
@@ -458,6 +474,7 @@
       return;
     }
 
+    // تولید کد رندوم و جذاب کوپن
     const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = 'COZY-';
     for (let i = 0; i < 4; i++) {
@@ -483,20 +500,20 @@
 
       if (error) {
         console.error("Supabase Error Details:", error);
-        errDiv.innerText = t.errDb + ` (${error.message || error.details || 'RLS/Schema'})`;
+        errDiv.innerText = t.errDb + ` (${error.message || 'Error'})`;
         errDiv.classList.remove('hidden');
         btn.disabled = false;
         btn.innerText = t.btnClaim;
         return;
       }
 
-      // موفقیت‌آمیز
+      // ثبت موفقیت‌آمیز
       document.getElementById('voucherClaimSection').classList.add('hidden');
       document.getElementById('voucherCode').innerText = code;
       document.getElementById('voucherSection').classList.remove('hidden');
 
     } catch (err) {
-      console.error("Unexpected Error:", err);
+      console.error("Catch Error:", err);
       errDiv.innerText = t.errDb;
       errDiv.classList.remove('hidden');
       btn.disabled = false;
@@ -504,9 +521,9 @@
     }
   }
 
+  // اجرای اولیه
   initLang();
-  loadRound();
+  renderQuestion();
 </script>
-
 </body>
 </html>
