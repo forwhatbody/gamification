@@ -16,6 +16,7 @@
         display: flex;
         justify-content: center;
         padding: 20px;
+        margin: 0;
       }
       .card {
         background: #fffaf2;
@@ -25,6 +26,7 @@
         border-radius: 16px;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         text-align: center;
+        box-sizing: border-box;
       }
       .drink-icon {
         font-size: 72px;
@@ -60,13 +62,16 @@
       }
       button:disabled {
         opacity: 0.5;
+        cursor: not-allowed;
       }
       input {
-        width: 90%;
+        width: 100%;
+        box-sizing: border-box;
         padding: 10px;
         margin-top: 10px;
         border: 1px solid #cbb69e;
         border-radius: 8px;
+        font-size: 14px;
       }
       .prize-box {
         background: #e8f5e9;
@@ -79,7 +84,7 @@
   </head>
   <body>
     <div class="card">
-      <!-- start page-->
+      <!-- start page -->
       <div id="startScreen">
         <div class="drink-icon">☕</div>
         <h2>Cozy Café</h2>
@@ -87,64 +92,64 @@
           Read 3 clues and guess the right drink! Get 3/3 stars to win a free
           drink voucher.
         </p>
-        <button onclick="startGame()">Start Game</button>
+        <button id="startBtn">Start Game</button>
       </div>
 
-      <!-- game page-->
-      <div id="gameScreen" hidden>
+      <!-- game page -->
+      <div id="gameScreen" style="display: none">
         <div>
           Round <span id="roundNum">1</span> / 3 | Stars:
           <span id="stars">0</span> ⭐
         </div>
         <div class="clues" id="cluesBox"></div>
         <div class="nav">
-          <button onclick="changeDrink(-1)">◀</button>
+          <button id="prevDrinkBtn">◀</button>
           <div>
             <div class="drink-icon" id="drinkEmoji">☕</div>
             <strong id="drinkName">Latte</strong>
           </div>
-          <button onclick="changeDrink(1)">▶</button>
+          <button id="nextDrinkBtn">▶</button>
         </div>
-        <button id="chooseBtn" onclick="submitAnswer()">
-          Choose This Drink
-        </button>
+        <button id="chooseBtn">Choose This Drink</button>
         <p id="feedback" style="font-weight: bold; margin-top: 12px"></p>
-        <button id="nextBtn" onclick="nextRound()" hidden>Next Round</button>
+        <button id="nextRoundBtn" style="display: none">Next Round</button>
       </div>
 
       <!-- end page -->
-      <div id="endScreen" hidden>
+      <div id="endScreen" style="display: none">
         <h2>Closing Time!</h2>
         <p>You earned <strong id="finalScore">0</strong> out of 3 stars.</p>
 
-        <div id="prizeBox" class="prize-box" hidden>
+        <div id="prizeBox" class="prize-box" style="display: none">
           <strong>★ FREE DRINK VOUCHER ★</strong>
           <p style="font-size: 13px">Enter your email to claim your code:</p>
           <input type="email" id="emailInput" placeholder="you@example.com" />
-          <button
-            id="claimBtn"
-            onclick="claimPrize()"
-            style="margin-top: 10px; width: 100%"
-          >
+          <button id="claimBtn" style="margin-top: 10px; width: 100%">
             Get Voucher
           </button>
           <h3 id="voucherCode" style="color: #2e7d32; margin: 10px 0 0"></h3>
         </div>
 
-        <button
-          onclick="startGame()"
-          style="margin-top: 16px; background: #5c4236"
-        >
+        <button id="playAgainBtn" style="margin-top: 16px; background: #5c4236">
           Play Again
         </button>
       </div>
     </div>
 
     <script>
+      // Supabase Setup
       const SUPABASE_URL = "https://jeycbpgsesjwwyvrsqou.supabase.co";
       const SUPABASE_ANON_KEY =
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI";
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      let db = null;
+      try {
+        if (window.supabase) {
+          db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (e) {
+        console.warn("Supabase not initialized, running in offline mode:", e);
+      }
 
       const QUESTIONS = [
         {
@@ -192,16 +197,19 @@
         optIdx = 0,
         score = 0;
 
-      function show(id) {
-        ["startScreen", "gameScreen", "endScreen"].forEach(
-          (s) => (document.getElementById(s).hidden = s !== id),
-        );
+      function showScreen(screenId) {
+        document.getElementById("startScreen").style.display =
+          screenId === "startScreen" ? "block" : "none";
+        document.getElementById("gameScreen").style.display =
+          screenId === "gameScreen" ? "block" : "none";
+        document.getElementById("endScreen").style.display =
+          screenId === "endScreen" ? "block" : "none";
       }
 
       function startGame() {
         round = 0;
         score = 0;
-        show("gameScreen");
+        showScreen("gameScreen");
         loadRound();
       }
 
@@ -212,8 +220,8 @@
         document.getElementById("stars").textContent = score;
         document.getElementById("cluesBox").innerHTML = q.clues.join("<br>");
         document.getElementById("feedback").textContent = "";
-        document.getElementById("chooseBtn").hidden = false;
-        document.getElementById("nextBtn").hidden = true;
+        document.getElementById("chooseBtn").style.display = "inline-block";
+        document.getElementById("nextRoundBtn").style.display = "none";
         updateDrinkUI();
       }
 
@@ -235,30 +243,41 @@
         const fb = document.getElementById("feedback");
         if (chosen === q.correct) {
           score++;
-          fb.style.color = "green";
-          fb.textContent = "Correct! +1 Star";
+          fb.style.color = "#2e7d32";
+          fb.textContent = "Correct! +1 Star ⭐";
         } else {
           fb.style.color = "#c94a29";
-          fb.textContent = `Wrong! It was ${q.correct}.`;
+          fb.textContent = "Wrong! It was " + q.correct;
         }
         document.getElementById("stars").textContent = score;
-        document.getElementById("chooseBtn").hidden = true;
-        document.getElementById("nextBtn").hidden = false;
+        document.getElementById("chooseBtn").style.display = "none";
+        document.getElementById("nextRoundBtn").style.display = "inline-block";
       }
 
       function nextRound() {
         round++;
-        if (round < QUESTIONS.length) loadRound();
-        else {
-          show("endScreen");
+        if (round < QUESTIONS.length) {
+          loadRound();
+        } else {
+          showScreen("endScreen");
           document.getElementById("finalScore").textContent = score;
-          document.getElementById("prizeBox").hidden = score !== 3;
+          const prizeBox = document.getElementById("prizeBox");
+          // اگر امتیاز ۳ شد باکس ایمیل باز می‌شود
+          if (score === 3) {
+            prizeBox.style.display = "block";
+          } else {
+            prizeBox.style.display = "none";
+          }
         }
       }
 
       async function claimPrize() {
-        const email = document.getElementById("emailInput").value.trim();
-        if (!email.includes("@")) return alert("Please enter a valid email.");
+        const emailInput = document.getElementById("emailInput");
+        const email = emailInput.value.trim();
+        if (!email.includes("@")) {
+          alert("Please enter a valid email.");
+          return;
+        }
 
         const btn = document.getElementById("claimBtn");
         btn.disabled = true;
@@ -266,19 +285,47 @@
         const code =
           "COZY-" + Math.random().toString(36).substring(2, 7).toUpperCase();
 
-        const { error } = await db
-          .from("guess-taste_cafe")
-          .insert([{ email, prize: code }]);
-        if (error) {
-          alert("Error saving voucher!");
-          btn.disabled = false;
-          btn.textContent = "Get Voucher";
-        } else {
-          document.getElementById("voucherCode").textContent =
-            "Your Code: " + code;
-          btn.hidden = true;
+        if (db) {
+          try {
+            const { error } = await db
+              .from("guess-taste_cafe")
+              .insert([{ email: email, prize: code }]);
+            if (error) console.error("Database error:", error);
+          } catch (err) {
+            console.error("Save failed:", err);
+          }
         }
+
+        document.getElementById("voucherCode").textContent =
+          "Your Code: " + code;
+        btn.style.display = "none";
+        emailInput.disabled = true;
       }
+
+      // اتصال دکمه‌ها پس از لود صفحه
+      window.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("startBtn")
+          .addEventListener("click", startGame);
+        document
+          .getElementById("prevDrinkBtn")
+          .addEventListener("click", () => changeDrink(-1));
+        document
+          .getElementById("nextDrinkBtn")
+          .addEventListener("click", () => changeDrink(1));
+        document
+          .getElementById("chooseBtn")
+          .addEventListener("click", submitAnswer);
+        document
+          .getElementById("nextRoundBtn")
+          .addEventListener("click", nextRound);
+        document
+          .getElementById("claimBtn")
+          .addEventListener("click", claimPrize);
+        document
+          .getElementById("playAgainBtn")
+          .addEventListener("click", startGame);
+      });
     </script>
   </body>
 </html>
