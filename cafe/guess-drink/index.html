@@ -528,7 +528,7 @@ async function claimVoucher() {
     // ثبت در جدول دیتابیس
     const insertPayload = {
       score: stars,
-      code: voucherCode,
+      prize: voucherCode,
       country: APP_CONFIG.country,
       shop: APP_CONFIG.shop,
       phone: isEn ? null : contactVal,
