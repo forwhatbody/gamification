@@ -4,12 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cozy Café Quiz</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- لود پایدار کتابخانه سوپابیس با پشتیبان خودکار -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+      if (!window.supabase) {
+        document.write(
+          '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>',
+        );
+      }
+    </script>
     <style>
       body {
         font-family:
           system-ui,
           -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
           sans-serif;
         background: #f4e8d8;
         color: #3d281e;
@@ -45,13 +56,14 @@
         font-weight: bold;
         cursor: pointer;
         color: #3d281e;
+        transition: 0.2s;
       }
       .lang-btn.active {
         background: #6f4e37;
         color: #fff;
       }
       h1 {
-        margin-top: 20px;
+        margin-top: 25px;
         font-size: 1.5rem;
       }
       .desc {
@@ -252,7 +264,7 @@
     <script>
       // ===================== تنظیمات بازی =====================
       const APP_CONFIG = {
-        country: "global", // 'iran' | 'turkey' | 'global'
+        country: "iran", // انتخاب کن: 'iran' | 'turkey' | 'global'
         business: "cafe",
         game: "guess-drink",
         shop: "aroma_cafe",
@@ -262,10 +274,17 @@
       const SUPABASE_URL = "https://jeycbpgsesjwwyvrsqou.supabase.co";
       const SUPABASE_ANON_KEY =
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI";
-      const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY,
-      );
+
+      let supabaseClient = null;
+      if (
+        window.supabase &&
+        typeof window.supabase.createClient === "function"
+      ) {
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY,
+        );
+      }
 
       // ===================== متون سه‌زبانه =====================
       const UI_TEXT = {
@@ -276,7 +295,7 @@
           stars: "ستاره‌ها",
           endTitle: "پایان بازی!",
           perfectMsg:
-            "آفرین! تو یه کافه‌باز حرفه‌ای هستی. شماره‌تو بزن تا بن تخفیف بگیری:",
+            "آفرین! تو یه کافه‌باز حرفه‌ای هستی. شمارت رو وارد کن تا بن تخفیف بگیری:",
           failMsg: "خسته نباشی! دفعات بعد شانس بیشتری داری.",
           alreadyClaimed: "عزیزم، تو قبلاً کد تخفیفت رو گرفتی 💛",
           phonePlaceholder: "شماره موبایل (مثلا 0912...)",
@@ -288,7 +307,7 @@
           correct: "آفرین! درست بود ✨",
           wrong: "اشتباه بود! نوشیدنی درست این بود: ",
           errInput: "لطفاً شماره موبایل را وارد کنید.",
-          errDb: "خطا در برقراری ارتباط با دیتابیس.",
+          errDb: "خطا در اتصال به سرور.",
         },
         tr: {
           title: "Huzurlu Kafe",
@@ -513,19 +532,19 @@
         },
       ];
 
-      // ===================== متغیرهای بازی =====================
+      // ===================== متغیرهای وضعیت =====================
       let currentLang = "fa";
       let activeQuestions = [];
       let currentIdx = 0;
       let stars = 0;
 
-      // انتخاب ۳ سوال تصادفی
+      // انتخاب تصادفی ۳ سوال
       function pickRandomQuestions() {
         const shuffled = [...QUESTION_POOL].sort(() => 0.5 - Math.random());
         activeQuestions = shuffled.slice(0, 3);
       }
 
-      // تنظیم سوییچر زبان بر اساس کشور
+      // تنظیم دکمه‌های زبان بر اساس کشور
       function setupLanguageSwitcher() {
         const btnFa = document.getElementById("btn-fa");
         const btnTr = document.getElementById("btn-tr");
@@ -544,6 +563,7 @@
           btnEn.classList.remove("hidden");
           setLanguage("tr");
         } else {
+          // گلوبال (سایر کشورها)
           btnEn.classList.remove("hidden");
           setLanguage("en");
         }
@@ -569,7 +589,6 @@
         document.getElementById("uiVoucherLabel").textContent = t.voucherLabel;
         document.getElementById("uiVoucherInst").textContent = t.voucherInst;
 
-        // تنظیم فیلد ورودی تماس
         const phoneInput = document.getElementById("userPhone");
         const emailInput = document.getElementById("userEmail");
         if (lang === "en") {
@@ -634,7 +653,7 @@
         }, 1300);
       }
 
-      // پایان بازی
+      // نمایش صفحه پایان
       function showEndScreen() {
         document.getElementById("gamePlayArea").classList.add("hidden");
         document.getElementById("endArea").classList.remove("hidden");
@@ -655,7 +674,7 @@
         }
       }
 
-      // درخواست ووچر با اعتبارسنجی امن پایگاه‌داده
+      // دریافت ووچر و ثبت در سوپابیس
       async function claimVoucher() {
         const isEn = currentLang === "en";
         const contactVal = isEn
@@ -673,11 +692,16 @@
           return;
         }
 
+        if (!supabaseClient) {
+          errDiv.textContent = t.errDb;
+          return;
+        }
+
         btn.disabled = true;
         btn.textContent = t.saving;
 
         try {
-          // بررسی در دیتابیس با فانکشن امن check_contact_exists
+          // بررسی جلوگیری از کد تکراری
           const { data: alreadyExists, error: rpcErr } =
             await supabaseClient.rpc("check_contact_exists", {
               contact_value: contactVal,
@@ -692,7 +716,6 @@
           }
 
           if (alreadyExists) {
-            // پیام دوستانه که قبلاً کد گرفته است
             document.getElementById("formSection").classList.add("hidden");
             const alreadyClaimedMsg =
               document.getElementById("alreadyClaimedMsg");
@@ -701,11 +724,10 @@
             return;
           }
 
-          // تولید کد تصادفی ۶ رقمی
+          // تولید کد رندوم ووچر
           const voucherCode =
             "CAFE-" + Math.floor(100000 + Math.random() * 900000);
 
-          // ثبت در جدول دیتابیس دقیقاً مطابق ستون‌های شما
           const insertPayload = {
             prize: voucherCode,
             phone: isEn ? null : contactVal,
@@ -728,7 +750,6 @@
             return;
           }
 
-          // نمایش ووچر صادر شده
           document.getElementById("formSection").classList.add("hidden");
           document.getElementById("displayCode").textContent = voucherCode;
           document.getElementById("voucherSection").classList.remove("hidden");
@@ -740,7 +761,7 @@
         }
       }
 
-      // شروع دوباره بازی
+      // بازی دوباره
       function restartGame() {
         currentIdx = 0;
         stars = 0;
@@ -757,7 +778,7 @@
         renderQuestion();
       }
 
-      // راه‌اندازی اولیه
+      // شروع اولیه بازی
       pickRandomQuestions();
       setupLanguageSwitcher();
     </script>
