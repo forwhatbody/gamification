@@ -1,585 +1,765 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cozy Café Quiz</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4e8d8;
-      color: #3d281e;
-      display: flex;
-      justify-content: center;
-      padding: 20px;
-      margin: 0;
-      box-sizing: border-box;
-    }
-    .card {
-      background: #fffaf2;
-      max-width: 400px;
-      width: 100%;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      text-align: center;
-      position: relative;
-    }
-    .lang-switcher {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      display: flex;
-      gap: 6px;
-    }
-    .lang-btn {
-      background: #e2ceba;
-      border: none;
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #3d281e;
-    }
-    .lang-btn.active {
-      background: #6f4e37;
-      color: #fff;
-    }
-    h1 {
-      margin-top: 20px;
-      font-size: 1.5rem;
-    }
-    .desc {
-      font-size: 0.9rem;
-      color: #6a5244;
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-    .progress-bar {
-      font-size: 0.9rem;
-      font-weight: bold;
-      margin-bottom: 15px;
-      color: #8c6239;
-    }
-    .clue-box {
-      background: #e2ceba;
-      padding: 16px;
-      border-radius: 12px;
-      margin: 20px 0;
-      text-align: left;
-      min-height: 110px;
-    }
-    body.rtl .clue-box {
-      text-align: right;
-      direction: rtl;
-    }
-    .clue-box p {
-      margin: 8px 0;
-      font-size: 0.95rem;
-    }
-    .options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    button.opt {
-      background: #6f4e37;
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 0.95rem;
-      transition: background 0.2s;
-    }
-    button.opt:hover {
-      background: #553a26;
-    }
-    .status {
-      font-weight: bold;
-      min-height: 24px;
-      margin-top: 10px;
-    }
-    .hidden {
-      display: none !important;
-    }
-    .voucher-card {
-      background: #e8d5b5;
-      padding: 16px;
-      border: 2px dashed #6f4e37;
-      border-radius: 12px;
-      margin-top: 15px;
-    }
-    .code {
-      font-size: 1.4rem;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: #a33b20;
-      margin: 10px 0;
-    }
-    input[type="text"], input[type="email"] {
-      width: 85%;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #c2a68c;
-      border-radius: 8px;
-      box-sizing: border-box;
-      text-align: center;
-      font-size: 14px;
-    }
-    .btn-submit {
-      background: #2e7d32;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-submit:disabled {
-      background: #a5d6a7;
-      cursor: not-allowed;
-    }
-    .btn-retry {
-      background: #6f4e37;
-      color: white;
-      border: none;
-      padding: 11px 22px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 16px;
-    }
-    .btn-retry:hover {
-      background: #553a26;
-    }
-    .err-msg {
-      color: #d32f2f;
-      font-size: 0.85rem;
-      margin-top: 8px;
-    }
-    .info-msg {
-      color: #8c6239;
-      font-weight: bold;
-      margin: 14px 0;
-      line-height: 1.5;
-    }
-  </style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cozy Café Quiz</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f4e8d8;
+        color: #3d281e;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+        margin: 0;
+        box-sizing: border-box;
+      }
+      .card {
+        background: #fffaf2;
+        max-width: 400px;
+        width: 100%;
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        position: relative;
+      }
+      .lang-switcher {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: flex;
+        gap: 6px;
+      }
+      .lang-btn {
+        background: #e2ceba;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #3d281e;
+      }
+      .lang-btn.active {
+        background: #6f4e37;
+        color: #fff;
+      }
+      h1 {
+        margin-top: 20px;
+        font-size: 1.5rem;
+      }
+      .desc {
+        font-size: 0.9rem;
+        color: #6a5244;
+        margin-bottom: 12px;
+        line-height: 1.4;
+      }
+      .progress-bar {
+        font-size: 0.9rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #8c6239;
+      }
+      .clue-box {
+        background: #e2ceba;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 20px 0;
+        text-align: left;
+        min-height: 110px;
+      }
+      body.rtl .clue-box {
+        text-align: right;
+        direction: rtl;
+      }
+      .clue-box p {
+        margin: 8px 0;
+        font-size: 0.95rem;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      button.opt {
+        background: #6f4e37;
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 0.95rem;
+        transition: background 0.2s;
+      }
+      button.opt:hover {
+        background: #553a26;
+      }
+      .status {
+        font-weight: bold;
+        min-height: 24px;
+        margin-top: 10px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .voucher-card {
+        background: #e8d5b5;
+        padding: 16px;
+        border: 2px dashed #6f4e37;
+        border-radius: 12px;
+        margin-top: 15px;
+      }
+      .code {
+        font-size: 1.4rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+        color: #a33b20;
+        margin: 10px 0;
+      }
+      input[type="text"],
+      input[type="email"] {
+        width: 85%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #c2a68c;
+        border-radius: 8px;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: 14px;
+      }
+      .btn-submit {
+        background: #2e7d32;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-submit:disabled {
+        background: #a5d6a7;
+        cursor: not-allowed;
+      }
+      .btn-retry {
+        background: #6f4e37;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 16px;
+      }
+      .btn-retry:hover {
+        background: #553a26;
+      }
+      .err-msg {
+        color: #d32f2f;
+        font-size: 0.85rem;
+        margin-top: 8px;
+      }
+      .info-msg {
+        color: #8c6239;
+        font-weight: bold;
+        margin: 14px 0;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- سوییچر زبان -->
+      <div class="lang-switcher">
+        <button class="lang-btn" id="btn-fa" onclick="setLanguage('fa')">
+          فا
+        </button>
+        <button class="lang-btn" id="btn-tr" onclick="setLanguage('tr')">
+          TR
+        </button>
+        <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">
+          EN
+        </button>
+      </div>
 
-<div class="card">
-  <!-- سوییچر زبان -->
-  <div class="lang-switcher">
-    <button class="lang-btn" id="btn-fa" onclick="setLanguage('fa')">فا</button>
-    <button class="lang-btn" id="btn-tr" onclick="setLanguage('tr')">TR</button>
-    <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
-  </div>
+      <h1 id="uiTitle">کافه دنج</h1>
+      <div class="desc" id="uiDesc"></div>
 
-  <h1 id="uiTitle">کافه دنج</h1>
-  <div class="desc" id="uiDesc"></div>
+      <!-- صفحه بازی -->
+      <div id="gamePlayArea">
+        <div class="progress-bar" id="uiProgress"></div>
+        <div class="clue-box">
+          <p id="c1"></p>
+          <p id="c2"></p>
+          <p id="c3"></p>
+        </div>
+        <div class="options">
+          <button class="opt" onclick="checkAnswer(0)" id="opt0"></button>
+          <button class="opt" onclick="checkAnswer(1)" id="opt1"></button>
+          <button class="opt" onclick="checkAnswer(2)" id="opt2"></button>
+          <button class="opt" onclick="checkAnswer(3)" id="opt3"></button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </div>
 
-  <!-- صفحه بازی -->
-  <div id="gamePlayArea">
-    <div class="progress-bar" id="uiProgress"></div>
-    <div class="clue-box">
-      <p id="c1"></p>
-      <p id="c2"></p>
-      <p id="c3"></p>
+      <!-- صفحه پایان -->
+      <div id="endArea" class="hidden">
+        <h2 id="endTitle">پایان بازی!</h2>
+        <p id="endSubtitle"></p>
+
+        <!-- فرم دریافت بن -->
+        <div id="formSection" class="hidden">
+          <input type="text" id="userPhone" class="hidden" />
+          <input type="email" id="userEmail" class="hidden" />
+          <br />
+          <button class="btn-submit" id="btnClaim" onclick="claimVoucher()">
+            دریافت بن تخفیف
+          </button>
+          <div id="claimErr" class="err-msg"></div>
+        </div>
+
+        <!-- پیام کاربری که قبلاً کد گرفته -->
+        <div id="alreadyClaimedMsg" class="info-msg hidden"></div>
+
+        <!-- نمایش ووچر بعد از ثبت -->
+        <div id="voucherSection" class="voucher-card hidden">
+          <h3 id="uiVoucherLabel" style="margin: 0 0 5px 0">
+            ★ بن نوشیدنی رایگان ★
+          </h3>
+          <div class="code" id="displayCode">------</div>
+          <p
+            id="uiVoucherInst"
+            style="font-size: 0.8rem; margin: 0; color: #555"
+          >
+            این کد رو به باریستا نشون بده!
+          </p>
+        </div>
+
+        <!-- دکمه بازی دوباره -->
+        <button class="btn-retry" id="btnRetry" onclick="restartGame()">
+          بازی دوباره 🔄
+        </button>
+      </div>
     </div>
-    <div class="options">
-      <button class="opt" onclick="checkAnswer(0)" id="opt0"></button>
-      <button class="opt" onclick="checkAnswer(1)" id="opt1"></button>
-      <button class="opt" onclick="checkAnswer(2)" id="opt2"></button>
-      <button class="opt" onclick="checkAnswer(3)" id="opt3"></button>
-    </div>
-    <div class="status" id="statusMsg"></div>
-  </div>
 
-  <!-- صفحه پایان -->
-  <div id="endArea" class="hidden">
-    <h2 id="endTitle">پایان بازی!</h2>
-    <p id="endSubtitle"></p>
+    <script>
+      // ===================== تنظیمات بازی =====================
+      const APP_CONFIG = {
+        country: "global", // 'iran' | 'turkey' | 'global'
+        business: "cafe",
+        game: "guess-drink",
+        shop: "aroma_cafe",
+      };
 
-    <!-- فرم دریافت بن -->
-    <div id="formSection" class="hidden">
-      <input type="text" id="userPhone" class="hidden" />
-      <input type="email" id="userEmail" class="hidden" />
-      <br />
-      <button class="btn-submit" id="btnClaim" onclick="claimVoucher()">دریافت بن تخفیف</button>
-      <div id="claimErr" class="err-msg"></div>
-    </div>
+      // ===================== اتصال به سوپابیس =====================
+      const SUPABASE_URL = "https://jeycbpgsesjwwyvrsqou.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI";
+      const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+      );
 
-    <!-- پیام کاربری که قبلاً کد گرفته -->
-    <div id="alreadyClaimedMsg" class="info-msg hidden"></div>
+      // ===================== متون سه‌زبانه =====================
+      const UI_TEXT = {
+        fa: {
+          title: "کافه دنج",
+          desc: "۳ تا سرنخ رو بخون و نوشیدنی درست رو حدس بزن! اگه ۳ ستاره کامل بگیری، بن نوشیدنی رایگان می‌بری.",
+          round: "مرحله",
+          stars: "ستاره‌ها",
+          endTitle: "پایان بازی!",
+          perfectMsg:
+            "آفرین! تو یه کافه‌باز حرفه‌ای هستی. شماره‌تو بزن تا بن تخفیف بگیری:",
+          failMsg: "خسته نباشی! دفعات بعد شانس بیشتری داری.",
+          alreadyClaimed: "عزیزم، تو قبلاً کد تخفیفت رو گرفتی 💛",
+          phonePlaceholder: "شماره موبایل (مثلا 0912...)",
+          btnClaim: "دریافت بن تخفیف",
+          btnRetry: "بازی دوباره 🔄",
+          saving: "در حال بررسی و ثبت...",
+          voucherLabel: "★ بن نوشیدنی رایگان ★",
+          voucherInst: "این کد رو به باریستا نشون بده!",
+          correct: "آفرین! درست بود ✨",
+          wrong: "اشتباه بود! نوشیدنی درست این بود: ",
+          errInput: "لطفاً شماره موبایل را وارد کنید.",
+          errDb: "خطا در برقراری ارتباط با دیتابیس.",
+        },
+        tr: {
+          title: "Huzurlu Kafe",
+          desc: "3 ipucunu oku ve doğru içeceği tahmin et! 3 yıldız alırsan bedava içecek kuponu kazanırsın.",
+          round: "Tur",
+          stars: "Yıldızlar",
+          endTitle: "Oyun Bitti!",
+          perfectMsg:
+            "Tebrikler! Gerçek bir kahve seversin. Kupon için numaranı gir:",
+          failMsg: "İyi denemeydi! Bir dahaki sefere bol şans.",
+          alreadyClaimed: "Canım, sen daha önce indirim kodunu almıştın 💛",
+          phonePlaceholder: "Telefon numarası (05...)",
+          btnClaim: "Kuponu Al",
+          btnRetry: "Tekrar Oyna 🔄",
+          saving: "Kontrol ediliyor...",
+          voucherLabel: "★ ÜCRETSİZ İÇECEK KUPONU ★",
+          voucherInst: "Bu kodu baristaya gösterin!",
+          correct: "Harika! Doğru bildin ✨",
+          wrong: "Yanlış! Doğru cevap: ",
+          errInput: "Lütfen telefon numaranızı girin.",
+          errDb: "Sunucu hatası oluştu.",
+        },
+        en: {
+          title: "Cozy Café Quiz",
+          desc: "Read the 3 clues and guess the drink! Score a perfect 3 stars to win a free drink voucher.",
+          round: "Round",
+          stars: "Stars",
+          endTitle: "Closing Time!",
+          perfectMsg:
+            "Impressive palate! Enter your email to reveal your drink voucher:",
+          failMsg: "Thanks for playing! Try again to get full stars.",
+          alreadyClaimed:
+            "Dear friend, you have already received your discount code 💛",
+          emailPlaceholder: "Enter your email address",
+          btnClaim: "Get Voucher",
+          btnRetry: "Play Again 🔄",
+          saving: "Checking and saving...",
+          voucherLabel: "★ FREE DRINK VOUCHER ★",
+          voucherInst: "Show this code to your barista!",
+          correct: "Spot on! That's the one. ✨",
+          wrong: "Not quite! It was ",
+          errInput: "Please enter your email.",
+          errDb: "Database connection error.",
+        },
+      };
 
-    <!-- نمایش ووچر بعد از ثبت -->
-    <div id="voucherSection" class="voucher-card hidden">
-      <h3 id="uiVoucherLabel" style="margin:0 0 5px 0;">★ بن نوشیدنی رایگان ★</h3>
-      <div class="code" id="displayCode">------</div>
-      <p id="uiVoucherInst" style="font-size:0.8rem; margin:0; color:#555;">این کد رو به باریستا نشون بده!</p>
-    </div>
+      // ===================== بانک ۶ سوالی =====================
+      const QUESTION_POOL = [
+        {
+          fa: {
+            c: [
+              "پایه قهوه اسپرسو داره ☕",
+              "شیر جوشیده و فوم شیر زیاد داره 🥛",
+              "معمولا روش پودر کاکائو یا دارچین می‌ریزن",
+            ],
+            opts: ["کاپوچینو", "اسپرسو", "آمریکانو", "چای سبز"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Espresso bazı ile hazırlanır ☕",
+              "Sıcak süt ve bol süt köpüğü içerir 🥛",
+              "Üzerine genelde kakao serpilir",
+            ],
+            opts: ["Kapuçino", "Espresso", "Americano", "Yeşil Çay"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "Espresso-based drink ☕",
+              "Steamed milk with dense foam 🥛",
+              "Often dusted with cocoa powder",
+            ],
+            opts: ["Cappuccino", "Espresso", "Americano", "Green Tea"],
+            a: 0,
+          },
+        },
+        {
+          fa: {
+            c: [
+              "سرد و بسیار خنک سرو می‌شه 🧊",
+              "طعم ملایم و اسیدیته کمی داره",
+              "چندین ساعت قطره‌قطره دم کشیده ⏳",
+            ],
+            opts: ["کلد برو", "لاته گرم", "ترک", "اسپرسو"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Soğuk ve ferahlatıcı servis edilir 🧊",
+              "Düşük asidite ve yumuşak tat",
+              "Saatlerce damla damla demlenir ⏳",
+            ],
+            opts: ["Cold Brew", "Sıcak Latte", "Türk Kahvesi", "Espresso"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "Served cold and refreshing 🧊",
+              "Smooth taste, low acidity",
+              "Steeped slowly for hours ⏳",
+            ],
+            opts: ["Cold Brew", "Hot Latte", "Turkish Coffee", "Espresso"],
+            a: 0,
+          },
+        },
+        {
+          fa: {
+            c: [
+              "پودر سبز رنگ ژاپنی داره 🍵",
+              "پر از آنتی‌اکسیدانه و انرژی پایداری میده",
+              "معمولا با شیر گرم یا فوم مخلوط میشه",
+            ],
+            opts: ["ماچا لاته", "موکا", "شیرکاکائو", "چای سیاه"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Japon yeşil çay tozu ile yapılır 🍵",
+              "Antioksidan deposudur",
+              "Genellikle süt ile çırpılır",
+            ],
+            opts: ["Matcha Latte", "Mocha", "Sıcak Çikolata", "Siyah Çay"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "Made with finely ground green powder 🍵",
+              "Rich in antioxidants",
+              "Whisked smooth with milk",
+            ],
+            opts: ["Matcha Latte", "Mocha", "Hot Chocolate", "Black Tea"],
+            a: 0,
+          },
+        },
+        {
+          fa: {
+            c: [
+              "تلفیق قهوه و شکلاته 🍫",
+              "شیر گرم و اسپرسو داره",
+              "برای عاشقان طعم‌های شیرین و تلخه",
+            ],
+            opts: ["موکا", "اسپرسو", "آمریکانو", "آفوگاتو"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Kahve ve çikolatanın buluşması 🍫",
+              "Sıcak süt ve espresso içerir",
+              "Tatlı-tatlı kahve sevenlerin favorisidir",
+            ],
+            opts: ["Mocha", "Espresso", "Americano", "Affogato"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "Combines coffee and chocolate 🍫",
+              "Contains espresso and steamed milk",
+              "Sweet, rich, and comforting",
+            ],
+            opts: ["Mocha", "Espresso", "Americano", "Affogato"],
+            a: 0,
+          },
+        },
+        {
+          fa: {
+            c: [
+              "یک شات دبل اسپرسو داغ داره",
+              "روی یک اسکوپ بستنی وانیلی ریخته میشه 🍨",
+              "دسر ایتالیایی جذابه",
+            ],
+            opts: ["آفوگاتو", "کاپوچینو", "کلد برو", "ماچا"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Sıcak espresso shot'ı dökülür",
+              "Bir top vanilyalı dondurma üzerine servis edilir 🍨",
+              "İtalyan tatlı kahve klasiğidir",
+            ],
+            opts: ["Affogato", "Kapuçino", "Cold Brew", "Matcha"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "A shot of hot espresso poured over...",
+              "A scoop of vanilla ice cream 🍨",
+              "Italian coffee-based dessert",
+            ],
+            opts: ["Affogato", "Cappuccino", "Cold Brew", "Matcha"],
+            a: 0,
+          },
+        },
+        {
+          fa: {
+            c: [
+              "فقط از ترکیب آب جوش و اسپرسو درست میشه 💧",
+              "غلظت کمتری نسبت به اسپرسو داره",
+              "تو ماگ بزرگ سرو میشه",
+            ],
+            opts: ["آمریکانو", "ترک", "لاته", "موکا"],
+            a: 0,
+          },
+          tr: {
+            c: [
+              "Sadece sıcak su ve espresso karışımıdır 💧",
+              "Espressoya göre daha hafiftir",
+              "Büyük fincanda servis edilir",
+            ],
+            opts: ["Americano", "Türk Kahvesi", "Latte", "Mocha"],
+            a: 0,
+          },
+          en: {
+            c: [
+              "Made by diluting espresso with hot water 💧",
+              "Similar strength to drip coffee",
+              "Served in a large mug",
+            ],
+            opts: ["Americano", "Turkish Coffee", "Latte", "Mocha"],
+            a: 0,
+          },
+        },
+      ];
 
-    <!-- دکمه بازی دوباره -->
-    <button class="btn-retry" id="btnRetry" onclick="restartGame()">بازی دوباره 🔄</button>
-  </div>
-</div>
+      // ===================== متغیرهای بازی =====================
+      let currentLang = "fa";
+      let activeQuestions = [];
+      let currentIdx = 0;
+      let stars = 0;
 
-<script>
-// ===================== تنظیمات بازی =====================
-const APP_CONFIG = {
-  country: 'iran', // 'iran' | 'turkey' | 'global'
-  business: 'cafe',
-  game: 'guess-drink',
-  shop: 'aroma_cafe'
-};
+      // انتخاب ۳ سوال تصادفی
+      function pickRandomQuestions() {
+        const shuffled = [...QUESTION_POOL].sort(() => 0.5 - Math.random());
+        activeQuestions = shuffled.slice(0, 3);
+      }
 
-// ===================== اتصال به سوپابیس =====================
-const SUPABASE_URL = "https://jeycbpgsesjwwyvrsqou.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      // تنظیم سوییچر زبان بر اساس کشور
+      function setupLanguageSwitcher() {
+        const btnFa = document.getElementById("btn-fa");
+        const btnTr = document.getElementById("btn-tr");
+        const btnEn = document.getElementById("btn-en");
 
-// ===================== متون سه‌زبانه =====================
-const UI_TEXT = {
-  fa: {
-    title: "کافه دنج",
-    desc: "۳ تا سرنخ رو بخون و نوشیدنی درست رو حدس بزن! اگه ۳ ستاره کامل بگیری، بن نوشیدنی رایگان می‌بری.",
-    round: "مرحله",
-    stars: "ستاره‌ها",
-    endTitle: "پایان بازی!",
-    perfectMsg: "آفرین! تو یه کافه‌باز حرفه‌ای هستی. شماره‌تو بزن تا بن تخفیف بگیری:",
-    failMsg: "خسته نباشی! دفعات بعد شانس بیشتری داری.",
-    alreadyClaimed: "عزیزم، تو قبلاً کد تخفیفت رو گرفتی 💛",
-    phonePlaceholder: "شماره موبایل (مثلا 0912...)",
-    btnClaim: "دریافت بن تخفیف",
-    btnRetry: "بازی دوباره 🔄",
-    saving: "در حال بررسی و ثبت...",
-    voucherLabel: "★ بن نوشیدنی رایگان ★",
-    voucherInst: "این کد رو به باریستا نشون بده!",
-    correct: "آفرین! درست بود ✨",
-    wrong: "اشتباه بود! نوشیدنی درست این بود: ",
-    errInput: "لطفاً شماره موبایل را وارد کنید.",
-    errDb: "خطا در برقراری ارتباط با دیتابیس."
-  },
-  tr: {
-    title: "Huzurlu Kafe",
-    desc: "3 ipucunu oku ve doğru içeceği tahmin et! 3 yıldız alırsan bedava içecek kuponu kazanırsın.",
-    round: "Tur",
-    stars: "Yıldızlar",
-    endTitle: "Oyun Bitti!",
-    perfectMsg: "Tebrikler! Gerçek bir kahve seversin. Kupon için numaranı gir:",
-    failMsg: "İyi denemeydi! Bir dahaki sefere bol şans.",
-    alreadyClaimed: "Canım, sen daha önce indirim kodunu almıştın 💛",
-    phonePlaceholder: "Telefon numarası (05...)",
-    btnClaim: "Kuponu Al",
-    btnRetry: "Tekrar Oyna 🔄",
-    saving: "Kontrol ediliyor...",
-    voucherLabel: "★ ÜCRETSİZ İÇECEK KUPONU ★",
-    voucherInst: "Bu kodu baristaya gösterin!",
-    correct: "Harika! Doğru bildin ✨",
-    wrong: "Yanlış! Doğru cevap: ",
-    errInput: "Lütfen telefon numaranızı girin.",
-    errDb: "Sunucu hatası oluştu."
-  },
-  en: {
-    title: "Cozy Café Quiz",
-    desc: "Read the 3 clues and guess the drink! Score a perfect 3 stars to win a free drink voucher.",
-    round: "Round",
-    stars: "Stars",
-    endTitle: "Closing Time!",
-    perfectMsg: "Impressive palate! Enter your email to reveal your drink voucher:",
-    failMsg: "Thanks for playing! Try again to get full stars.",
-    alreadyClaimed: "Dear friend, you have already received your discount code 💛",
-    emailPlaceholder: "Enter your email address",
-    btnClaim: "Get Voucher",
-    btnRetry: "Play Again 🔄",
-    saving: "Checking and saving...",
-    voucherLabel: "★ FREE DRINK VOUCHER ★",
-    voucherInst: "Show this code to your barista!",
-    correct: "Spot on! That's the one. ✨",
-    wrong: "Not quite! It was ",
-    errInput: "Please enter your email.",
-    errDb: "Database connection error."
-  }
-};
+        btnFa.classList.add("hidden");
+        btnTr.classList.add("hidden");
+        btnEn.classList.add("hidden");
 
-// ===================== بانک ۶ سوالی =====================
-const QUESTION_POOL = [
-  {
-    fa: { c: ["پایه قهوه اسپرسو داره ☕", "شیر جوشیده و فوم شیر زیاد داره 🥛", "معمولا روش پودر کاکائو یا دارچین می‌ریزن"], opts: ["کاپوچینو", "اسپرسو", "آمریکانو", "چای سبز"], a: 0 },
-    tr: { c: ["Espresso bazı ile hazırlanır ☕", "Sıcak süt ve bol süt köpüğü içerir 🥛", "Üzerine genelde kakao serpilir"], opts: ["Kapuçino", "Espresso", "Americano", "Yeşil Çay"], a: 0 },
-    en: { c: ["Espresso-based drink ☕", "Steamed milk with dense foam 🥛", "Often dusted with cocoa powder"], opts: ["Cappuccino", "Espresso", "Americano", "Green Tea"], a: 0 }
-  },
-  {
-    fa: { c: ["سرد و بسیار خنک سرو می‌شه 🧊", "طعم ملایم و اسیدیته کمی داره", "چندین ساعت قطره‌قطره دم کشیده ⏳"], opts: ["کلد برو", "لاته گرم", "ترک", "اسپرسو"], a: 0 },
-    tr: { c: ["Soğuk ve ferahlatıcı servis edilir 🧊", "Düşük asidite ve yumuşak tat", "Saatlerce damla damla demlenir ⏳"], opts: ["Cold Brew", "Sıcak Latte", "Türk Kahvesi", "Espresso"], a: 0 },
-    en: { c: ["Served cold and refreshing 🧊", "Smooth taste, low acidity", "Steeped slowly for hours ⏳"], opts: ["Cold Brew", "Hot Latte", "Turkish Coffee", "Espresso"], a: 0 }
-  },
-  {
-    fa: { c: ["پودر سبز رنگ ژاپنی داره 🍵", "پر از آنتی‌اکسیدانه و انرژی پایداری میده", "معمولا با شیر گرم یا فوم مخلوط میشه"], opts: ["ماچا لاته", "موکا", "شیرکاکائو", "چای سیاه"], a: 0 },
-    tr: { c: ["Japon yeşil çay tozu ile yapılır 🍵", "Antioksidan deposudur", "Genellikle süt ile çırpılır"], opts: ["Matcha Latte", "Mocha", "Sıcak Çikolata", "Siyah Çay"], a: 0 },
-    en: { c: ["Made with finely ground green powder 🍵", "Rich in antioxidants", "Whisked smooth with milk"], opts: ["Matcha Latte", "Mocha", "Hot Chocolate", "Black Tea"], a: 0 }
-  },
-  {
-    fa: { c: ["تلفیق قهوه و شکلاته 🍫", "شیر گرم و اسپرسو داره", "برای عاشقان طعم‌های شیرین و تلخه"], opts: ["موکا", "اسپرسو", "آمریکانو", "آفوگاتو"], a: 0 },
-    tr: { c: ["Kahve ve çikolatanın buluşması 🍫", "Sıcak süt ve espresso içerir", "Tatlı-tatlı kahve sevenlerin favorisidir"], opts: ["Mocha", "Espresso", "Americano", "Affogato"], a: 0 },
-    en: { c: ["Combines coffee and chocolate 🍫", "Contains espresso and steamed milk", "Sweet, rich, and comforting"], opts: ["Mocha", "Espresso", "Americano", "Affogato"], a: 0 }
-  },
-  {
-    fa: { c: ["یک شات دبل اسپرسو داغ داره", "روی یک اسکوپ بستنی وانیلی ریخته میشه 🍨", "دسر ایتالیایی جذابه"], opts: ["آفوگاتو", "کاپوچینو", "کلد برو", "ماچا"], a: 0 },
-    tr: { c: ["Sıcak espresso shot'ı dökülür", "Bir top vanilyalı dondurma üzerine servis edilir 🍨", "İtalyan tatlı kahve klasiğidir"], opts: ["Affogato", "Kapuçino", "Cold Brew", "Matcha"], a: 0 },
-    en: { c: ["A shot of hot espresso poured over...", "A scoop of vanilla ice cream 🍨", "Italian coffee-based dessert"], opts: ["Affogato", "Cappuccino", "Cold Brew", "Matcha"], a: 0 }
-  },
-  {
-    fa: { c: ["فقط از ترکیب آب جوش و اسپرسو درست میشه 💧", "غلظت کمتری نسبت به اسپرسو داره", "تو ماگ بزرگ سرو میشه"], opts: ["آمریکانو", "ترک", "لاته", "موکا"], a: 0 },
-    tr: { c: ["Sadece sıcak su ve espresso karışımıdır 💧", "Espressoya göre daha hafiftir", "Büyük fincanda servis edilir"], opts: ["Americano", "Türk Kahvesi", "Latte", "Mocha"], a: 0 },
-    en: { c: ["Made by diluting espresso with hot water 💧", "Similar strength to drip coffee", "Served in a large mug"], opts: ["Americano", "Turkish Coffee", "Latte", "Mocha"], a: 0 }
-  }
-];
+        if (APP_CONFIG.country === "iran") {
+          btnFa.classList.remove("hidden");
+          btnEn.classList.remove("hidden");
+          setLanguage("fa");
+        } else if (APP_CONFIG.country === "turkey") {
+          btnTr.classList.remove("hidden");
+          btnEn.classList.remove("hidden");
+          setLanguage("tr");
+        } else {
+          btnEn.classList.remove("hidden");
+          setLanguage("en");
+        }
+      }
 
-// ===================== متغیرهای بازی =====================
-let currentLang = 'fa';
-let activeQuestions = [];
-let currentIdx = 0;
-let stars = 0;
+      // تغییر زبان
+      function setLanguage(lang) {
+        currentLang = lang;
+        document.body.className = lang === "fa" ? "rtl" : "";
 
-// انتخاب ۳ سوال تصادفی
-function pickRandomQuestions() {
-  const shuffled = [...QUESTION_POOL].sort(() => 0.5 - Math.random());
-  activeQuestions = shuffled.slice(0, 3);
-}
+        document
+          .querySelectorAll(".lang-btn")
+          .forEach((b) => b.classList.remove("active"));
+        const activeBtn = document.getElementById(`btn-${lang}`);
+        if (activeBtn) activeBtn.classList.add("active");
 
-// تنظیم سوییچر زبان بر اساس کشور
-function setupLanguageSwitcher() {
-  const btnFa = document.getElementById('btn-fa');
-  const btnTr = document.getElementById('btn-tr');
-  const btnEn = document.getElementById('btn-en');
+        const t = UI_TEXT[lang];
+        document.getElementById("uiTitle").textContent = t.title;
+        document.getElementById("uiDesc").textContent = t.desc;
+        document.getElementById("endTitle").textContent = t.endTitle;
+        document.getElementById("btnClaim").textContent = t.btnClaim;
+        document.getElementById("btnRetry").textContent = t.btnRetry;
+        document.getElementById("uiVoucherLabel").textContent = t.voucherLabel;
+        document.getElementById("uiVoucherInst").textContent = t.voucherInst;
 
-  btnFa.classList.add('hidden');
-  btnTr.classList.add('hidden');
-  btnEn.classList.add('hidden');
+        // تنظیم فیلد ورودی تماس
+        const phoneInput = document.getElementById("userPhone");
+        const emailInput = document.getElementById("userEmail");
+        if (lang === "en") {
+          phoneInput.classList.add("hidden");
+          emailInput.classList.remove("hidden");
+          emailInput.placeholder = t.emailPlaceholder;
+        } else {
+          emailInput.classList.add("hidden");
+          phoneInput.classList.remove("hidden");
+          phoneInput.placeholder = t.phonePlaceholder;
+        }
 
-  if (APP_CONFIG.country === 'iran') {
-    btnFa.classList.remove('hidden');
-    btnEn.classList.remove('hidden');
-    setLanguage('fa');
-  } else if (APP_CONFIG.country === 'turkey') {
-    btnTr.classList.remove('hidden');
-    btnEn.classList.remove('hidden');
-    setLanguage('tr');
-  } else {
-    btnEn.classList.remove('hidden');
-    setLanguage('en');
-  }
-}
+        renderQuestion();
+      }
 
-// تغییر زبان
-function setLanguage(lang) {
-  currentLang = lang;
-  document.body.className = (lang === 'fa') ? 'rtl' : '';
-  
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  const activeBtn = document.getElementById(`btn-${lang}`);
-  if (activeBtn) activeBtn.classList.add('active');
+      // نمایش سوال
+      function renderQuestion() {
+        if (currentIdx >= activeQuestions.length) return;
+        const qData = activeQuestions[currentIdx][currentLang];
+        const t = UI_TEXT[currentLang];
 
-  const t = UI_TEXT[lang];
-  document.getElementById('uiTitle').textContent = t.title;
-  document.getElementById('uiDesc').textContent = t.desc;
-  document.getElementById('endTitle').textContent = t.endTitle;
-  document.getElementById('btnClaim').textContent = t.btnClaim;
-  document.getElementById('btnRetry').textContent = t.btnRetry;
-  document.getElementById('uiVoucherLabel').textContent = t.voucherLabel;
-  document.getElementById('uiVoucherInst').textContent = t.voucherInst;
+        document.getElementById("uiProgress").textContent =
+          `${t.round} ${currentIdx + 1} / 3 | ${t.stars}: ${stars}`;
+        document.getElementById("c1").textContent = "1. " + qData.c[0];
+        document.getElementById("c2").textContent = "2. " + qData.c[1];
+        document.getElementById("c3").textContent = "3. " + qData.c[2];
 
-  // تنظیم فیلد ورودی تماس
-  const phoneInput = document.getElementById('userPhone');
-  const emailInput = document.getElementById('userEmail');
-  if (lang === 'en') {
-    phoneInput.classList.add('hidden');
-    emailInput.classList.remove('hidden');
-    emailInput.placeholder = t.emailPlaceholder;
-  } else {
-    emailInput.classList.add('hidden');
-    phoneInput.classList.remove('hidden');
-    phoneInput.placeholder = t.phonePlaceholder;
-  }
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById(`opt${i}`);
+          btn.textContent = qData.opts[i];
+          btn.disabled = false;
+        }
+        document.getElementById("statusMsg").textContent = "";
+      }
 
-  renderQuestion();
-}
+      // بررسی پاسخ
+      function checkAnswer(chosenIndex) {
+        const qData = activeQuestions[currentIdx][currentLang];
+        const t = UI_TEXT[currentLang];
 
-// نمایش سوال
-function renderQuestion() {
-  if (currentIdx >= activeQuestions.length) return;
-  const qData = activeQuestions[currentIdx][currentLang];
-  const t = UI_TEXT[currentLang];
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(`opt${i}`).disabled = true;
+        }
 
-  document.getElementById('uiProgress').textContent = `${t.round} ${currentIdx + 1} / 3 | ${t.stars}: ${stars}`;
-  document.getElementById('c1').textContent = "1. " + qData.c[0];
-  document.getElementById('c2').textContent = "2. " + qData.c[1];
-  document.getElementById('c3').textContent = "3. " + qData.c[2];
+        if (chosenIndex === qData.a) {
+          stars++;
+          document.getElementById("statusMsg").textContent = t.correct;
+          document.getElementById("statusMsg").style.color = "#2e7d32";
+        } else {
+          document.getElementById("statusMsg").textContent =
+            t.wrong + qData.opts[qData.a];
+          document.getElementById("statusMsg").style.color = "#d32f2f";
+        }
 
-  for (let i = 0; i < 4; i++) {
-    const btn = document.getElementById(`opt${i}`);
-    btn.textContent = qData.opts[i];
-    btn.disabled = false;
-  }
-  document.getElementById('statusMsg').textContent = "";
-}
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < activeQuestions.length) {
+            renderQuestion();
+          } else {
+            showEndScreen();
+          }
+        }, 1300);
+      }
 
-// بررسی پاسخ
-function checkAnswer(chosenIndex) {
-  const qData = activeQuestions[currentIdx][currentLang];
-  const t = UI_TEXT[currentLang];
+      // پایان بازی
+      function showEndScreen() {
+        document.getElementById("gamePlayArea").classList.add("hidden");
+        document.getElementById("endArea").classList.remove("hidden");
+        const t = UI_TEXT[currentLang];
 
-  for (let i = 0; i < 4; i++) {
-    document.getElementById(`opt${i}`).disabled = true;
-  }
+        const formSection = document.getElementById("formSection");
+        const voucherSection = document.getElementById("voucherSection");
+        const alreadyClaimedMsg = document.getElementById("alreadyClaimedMsg");
+        voucherSection.classList.add("hidden");
+        alreadyClaimedMsg.classList.add("hidden");
 
-  if (chosenIndex === qData.a) {
-    stars++;
-    document.getElementById('statusMsg').textContent = t.correct;
-    document.getElementById('statusMsg').style.color = "#2e7d32";
-  } else {
-    document.getElementById('statusMsg').textContent = t.wrong + qData.opts[qData.a];
-    document.getElementById('statusMsg').style.color = "#d32f2f";
-  }
+        if (stars === 3) {
+          document.getElementById("endSubtitle").textContent = t.perfectMsg;
+          formSection.classList.remove("hidden");
+        } else {
+          document.getElementById("endSubtitle").textContent = t.failMsg;
+          formSection.classList.add("hidden");
+        }
+      }
 
-  setTimeout(() => {
-    currentIdx++;
-    if (currentIdx < activeQuestions.length) {
-      renderQuestion();
-    } else {
-      showEndScreen();
-    }
-  }, 1300);
-}
+      // درخواست ووچر با اعتبارسنجی امن پایگاه‌داده
+      async function claimVoucher() {
+        const isEn = currentLang === "en";
+        const contactVal = isEn
+          ? document.getElementById("userEmail").value.trim()
+          : document.getElementById("userPhone").value.trim();
 
-// پایان بازی
-function showEndScreen() {
-  document.getElementById('gamePlayArea').classList.add('hidden');
-  document.getElementById('endArea').classList.remove('hidden');
-  const t = UI_TEXT[currentLang];
+        const errDiv = document.getElementById("claimErr");
+        const btn = document.getElementById("btnClaim");
+        const t = UI_TEXT[currentLang];
 
-  const formSection = document.getElementById('formSection');
-  const voucherSection = document.getElementById('voucherSection');
-  const alreadyClaimedMsg = document.getElementById('alreadyClaimedMsg');
-  voucherSection.classList.add('hidden');
-  alreadyClaimedMsg.classList.add('hidden');
+        errDiv.textContent = "";
 
-  if (stars === 3) {
-    document.getElementById('endSubtitle').textContent = t.perfectMsg;
-    formSection.classList.remove('hidden');
-  } else {
-    document.getElementById('endSubtitle').textContent = t.failMsg;
-    formSection.classList.add('hidden');
-  }
-}
+        if (!contactVal) {
+          errDiv.textContent = t.errInput;
+          return;
+        }
 
-// درخواست ووچر با اعتبارسنجی امن پایگاه‌داده
-async function claimVoucher() {
-  const isEn = (currentLang === 'en');
-  const contactVal = isEn 
-    ? document.getElementById('userEmail').value.trim() 
-    : document.getElementById('userPhone').value.trim();
+        btn.disabled = true;
+        btn.textContent = t.saving;
 
-  const errDiv = document.getElementById('claimErr');
-  const btn = document.getElementById('btnClaim');
-  const t = UI_TEXT[currentLang];
+        try {
+          // بررسی در دیتابیس با فانکشن امن check_contact_exists
+          const { data: alreadyExists, error: rpcErr } =
+            await supabaseClient.rpc("check_contact_exists", {
+              contact_value: contactVal,
+            });
 
-  errDiv.textContent = "";
+          if (rpcErr) {
+            console.error(rpcErr);
+            errDiv.textContent = t.errDb;
+            btn.disabled = false;
+            btn.textContent = t.btnClaim;
+            return;
+          }
 
-  if (!contactVal) {
-    errDiv.textContent = t.errInput;
-    return;
-  }
+          if (alreadyExists) {
+            // پیام دوستانه که قبلاً کد گرفته است
+            document.getElementById("formSection").classList.add("hidden");
+            const alreadyClaimedMsg =
+              document.getElementById("alreadyClaimedMsg");
+            alreadyClaimedMsg.textContent = t.alreadyClaimed;
+            alreadyClaimedMsg.classList.remove("hidden");
+            return;
+          }
 
-  btn.disabled = true;
-  btn.textContent = t.saving;
+          // تولید کد تصادفی ۶ رقمی
+          const voucherCode =
+            "CAFE-" + Math.floor(100000 + Math.random() * 900000);
 
-  try {
-    // بررسی در دیتابیس با فانکشن امن check_contact_exists
-    const { data: alreadyExists, error: rpcErr } = await supabaseClient
-      .rpc('check_contact_exists', { contact_value: contactVal });
+          // ثبت در جدول دیتابیس دقیقاً مطابق ستون‌های شما
+          const insertPayload = {
+            prize: voucherCode,
+            phone: isEn ? null : contactVal,
+            email: isEn ? contactVal : null,
+            country: APP_CONFIG.country,
+            business: APP_CONFIG.business,
+            shop: APP_CONFIG.shop,
+            game: APP_CONFIG.game,
+          };
 
-    if (rpcErr) {
-      console.error(rpcErr);
-      errDiv.textContent = t.errDb;
-      btn.disabled = false;
-      btn.textContent = t.btnClaim;
-      return;
-    }
+          const { error: insertErr } = await supabaseClient
+            .from("guess-taste_cafe")
+            .insert([insertPayload]);
 
-    if (alreadyExists) {
-      // پیام دوستانه که قبلاً کد گرفته است
-      document.getElementById('formSection').classList.add('hidden');
-      const alreadyClaimedMsg = document.getElementById('alreadyClaimedMsg');
-      alreadyClaimedMsg.textContent = t.alreadyClaimed;
-      alreadyClaimedMsg.classList.remove('hidden');
-      return;
-    }
+          if (insertErr) {
+            console.error(insertErr);
+            errDiv.textContent = t.errDb;
+            btn.disabled = false;
+            btn.textContent = t.btnClaim;
+            return;
+          }
 
-    // تولید کد تصادفی ۶ رقمی
-    const voucherCode = "CAFE-" + Math.floor(100000 + Math.random() * 900000);
+          // نمایش ووچر صادر شده
+          document.getElementById("formSection").classList.add("hidden");
+          document.getElementById("displayCode").textContent = voucherCode;
+          document.getElementById("voucherSection").classList.remove("hidden");
+        } catch (err) {
+          console.error(err);
+          errDiv.textContent = t.errDb;
+          btn.disabled = false;
+          btn.textContent = t.btnClaim;
+        }
+      }
 
-    // ثبت در جدول دیتابیس
-    const insertPayload = {
-      score: stars,
-      prize: voucherCode,
-      country: APP_CONFIG.country,
-      shop: APP_CONFIG.shop,
-      phone: isEn ? null : contactVal,
-      email: isEn ? contactVal : null
-    };
+      // شروع دوباره بازی
+      function restartGame() {
+        currentIdx = 0;
+        stars = 0;
+        pickRandomQuestions();
+        document.getElementById("endArea").classList.add("hidden");
+        document.getElementById("gamePlayArea").classList.remove("hidden");
+        document.getElementById("userPhone").value = "";
+        document.getElementById("userEmail").value = "";
+        document.getElementById("claimErr").textContent = "";
+        document.getElementById("alreadyClaimedMsg").classList.add("hidden");
+        document.getElementById("btnClaim").disabled = false;
+        document.getElementById("btnClaim").textContent =
+          UI_TEXT[currentLang].btnClaim;
+        renderQuestion();
+      }
 
-    const { error: insertErr } = await supabaseClient
-      .from('guess-taste_cafe')
-      .insert([insertPayload]);
-
-    if (insertErr) {
-      console.error(insertErr);
-      errDiv.textContent = t.errDb;
-      btn.disabled = false;
-      btn.textContent = t.btnClaim;
-      return;
-    }
-
-    // نمایش ووچر صادر شده
-    document.getElementById('formSection').classList.add('hidden');
-    document.getElementById('displayCode').textContent = voucherCode;
-    document.getElementById('voucherSection').classList.remove('hidden');
-
-  } catch (err) {
-    console.error(err);
-    errDiv.textContent = t.errDb;
-    btn.disabled = false;
-    btn.textContent = t.btnClaim;
-  }
-}
-
-// شروع دوباره بازی
-function restartGame() {
-  currentIdx = 0;
-  stars = 0;
-  pickRandomQuestions();
-  document.getElementById('endArea').classList.add('hidden');
-  document.getElementById('gamePlayArea').classList.remove('hidden');
-  document.getElementById('userPhone').value = "";
-  document.getElementById('userEmail').value = "";
-  document.getElementById('claimErr').textContent = "";
-  document.getElementById('alreadyClaimedMsg').classList.add('hidden');
-  document.getElementById('btnClaim').disabled = false;
-  document.getElementById('btnClaim').textContent = UI_TEXT[currentLang].btnClaim;
-  renderQuestion();
-}
-
-// راه‌اندازی اولیه
-pickRandomQuestions();
-setupLanguageSwitcher();
-</script>
-
-</body>
+      // راه‌اندازی اولیه
+      pickRandomQuestions();
+      setupLanguageSwitcher();
+    </script>
+  </body>
 </html>
