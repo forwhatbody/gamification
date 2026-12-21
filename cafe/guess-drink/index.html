@@ -105,10 +105,16 @@
         outline-offset: 3px;
       }
       .hud {
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40%;
+        max-width: 340px;
         display: flex;
         justify-content: space-between;
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 20px;
+        align-items: center;
+        z-index: 10;
       }
       .clues {
         margin: 0;
@@ -130,15 +136,34 @@
       .drink {
         position: absolute;
         left: 50%;
-        bottom: 0;
-        width: min(36%, 175px);
-        height: min(100%, 175px);
-        transform: translateX(-50%);
+        bottom: -30px;
+        width: 42%;
+        max-width: 150px;
+        aspect-ratio: 1;
         object-fit: contain;
-        object-position: center bottom;
-        image-rendering: pixelated;
-        z-index: 1;
-        pointer-events: none;
+        transform: translateX(-50%);
+        filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.22));
+        transition: transform 180ms ease;
+      }
+
+      .drink:hover {
+        transform: translateX(-50%) scale(1.035);
+      }
+      /*
+       * Round view: let the glass and the arrows anchor to the screen itself,
+       * resting on the counter (--counter-offset is the distance from the
+       * bottom of the screen to the counter surface), so they stay put while
+       * the bottom panel below them only grows with its own content.
+       */
+      .drink-stage {
+        position: static;
+      }
+      .drink-stage .drink {
+        bottom: var(--counter-offset);
+        width: min(40vw, 150px);
+      }
+      .drink-stage .arrow {
+        bottom: calc(var(--counter-offset) + 52px);
       }
       .title-drink-stage {
         overflow: hidden;
@@ -154,8 +179,7 @@
       .round-footer {
         flex: 0 0 auto;
         width: min(86%, 370px);
-        min-height: max(132px, calc(var(--counter-offset) - 7px));
-        padding: 6px 18px 8px;
+        padding: 8px 18px 10px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -256,10 +280,10 @@
         font-size: 25px;
       }
       .arrow.l {
-        left: 8px;
+        left: 20px;
       }
       .arrow.r {
-        right: 8px;
+        right: 20px;
       }
       .name {
         font-family: "Pixelify Sans", sans-serif;
@@ -388,7 +412,6 @@
         }
         .round-footer {
           width: min(92%, 370px);
-          min-height: max(184px, calc(var(--counter-offset) - 14px));
           padding: 6px 12px 8px;
           gap: 4px;
         }
@@ -484,7 +507,6 @@
           line-height: 1;
         }
         .round-footer {
-          min-height: max(160px, calc(var(--counter-offset) - 7px));
           padding: 5px 9px 7px;
           gap: 3px;
         }
@@ -685,6 +707,9 @@
           padding: 2px 6px;
           font-size: 14px;
         }
+      }
+      .drink-title {
+        bottom: 50px;
       }
     </style>
   </head>
@@ -1139,7 +1164,8 @@
         const screen = render(`
           <div class="title">${copy.title}</div>
           <div class="panel center" style="width:auto">${copy.subtitle}</div>
-          <div class="stage drink-stage title-drink-stage"><img class="drink" src="${imgPath("latte")}" alt="${latte.name}"></div>
+          <div class="stage"><img class="drink drink-title" src="${imgPath("latte")}" alt="Latte"></div>
+
           <button id="start" class="start-button" type="button">${copy.start}</button>
         `);
         screen.querySelector("#start").onclick = () => {
@@ -1212,7 +1238,7 @@
             <button class="arrow l" id="prev" type="button" aria-label="${copy.previousDrink}" ${locked ? "disabled" : ""}>◀</button>
             <button class="arrow r" id="next" type="button" aria-label="${copy.nextDrink}" ${locked ? "disabled" : ""}>▶</button>
           </div>
-          <div class="panel round-footer${locked ? " is-locked" : ""}" id="bottom" style="margin-bottom:6px">
+          <div class="panel round-footer${locked ? " is-locked" : ""}" id="bottom">
             <div class="name" id="name">${displayedDrink.name}</div>
             <div class="dots" id="dots" aria-label="${copy.option(browseIndex + 1)}">${dots}  ${browseIndex + 1} / 3</div>
             <div class="center" id="action">
