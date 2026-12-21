@@ -44,7 +44,8 @@
         max-width: 520px;
         height: 100%;
         background:
-          url("assets/minimal-cafe-bg.webp") center bottom / cover no-repeat,
+          url("assets/pictures/minimal-cafe-bg.webp") center bottom / cover
+            no-repeat,
           #6b4128;
         image-rendering: pixelated;
         display: flex;
@@ -150,11 +151,6 @@
         flex: 0 0 auto;
         min-height: max(132px, calc(var(--counter-offset) - 28px));
       }
-
-      #choose {
-        margin-top: 14px;
-      }
-
       .drink.anim-left {
         animation: slideL 0.25s ease-out;
       }
@@ -834,11 +830,11 @@
       let animationDirection = "";
 
       // Audio starts after the player's first tap, as required by browsers.
-      const music = new Audio("assets/cafe-music.mp3");
+      const music = new Audio("assets/audio/cafe-music.mp3");
       music.loop = true;
       music.volume = Math.max(0, Math.min(1, 0.35));
-      const sfxCorrect = new Audio("assets/correct.mp3");
-      const sfxWrong = new Audio("assets/wrong.mp3");
+      const sfxCorrect = new Audio("assets/audio/correct.mp3");
+      const sfxWrong = new Audio("assets/audio/wrong.mp3");
       let audioCtx = null;
 
       function startMusic() {
@@ -880,7 +876,7 @@
       }
 
       function imgPath(id) {
-        return `assets/${id}.webp`;
+        return `assets/pictures/${id}.webp`;
       }
 
       function drinkText(id) {
