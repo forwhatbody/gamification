@@ -38,6 +38,17 @@
       }
       .screen {
         --counter-offset: max(28.8vh, min(51.2vw, 266px));
+        /* Distance from the bottom of the screen to the counter's front lip.
+           The backdrop is 864x1536, drawn with `center bottom / cover`, and the
+           lip is at row 1139: max(397/864 * width, 397/1536 * height), with the
+           screen capped at 520px wide. */
+        --counter-lip: max(min(45.95vw, 238.9px), 25.85vh);
+        /* Round view: the glass sits just behind the lip, unless the bottom
+           panel (measured in fitRoundDrink) needs more room than that. */
+        --drink-bottom: max(
+          calc(var(--counter-lip) + 12px),
+          calc(var(--footer-top, 0px) + 10px)
+        );
         --ui-radius: 18px;
         --title-after-stage: calc(84px + 12vh + env(safe-area-inset-bottom));
         position: relative;
@@ -109,11 +120,15 @@
         top: 5px;
         left: 50%;
         transform: translateX(-50%);
-        width: 40%;
+        width: max-content;
         max-width: 340px;
+        white-space: nowrap;
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
         align-items: center;
+        gap: 8px;
+        padding: 8px 9px;
+        font-size: clamp(16px, 5.6vw, 22px);
         z-index: 10;
       }
       .clues {
@@ -150,20 +165,22 @@
         transform: translateX(-50%) scale(1.035);
       }
       /*
-       * Round view: let the glass and the arrows anchor to the screen itself,
-       * resting on the counter (--counter-offset is the distance from the
-       * bottom of the screen to the counter surface), so they stay put while
-       * the bottom panel below them only grows with its own content.
+       * Round view: the glass and the arrows anchor to the screen itself,
+       * resting on the counter (--drink-bottom is the distance from the bottom
+       * of the screen), so they stay put while the bottom panel below them
+       * only grows with its own content. If the panel would reach the glass
+       * (long answer text on a short screen), --footer-top pushes it up.
        */
       .drink-stage {
         position: static;
       }
       .drink-stage .drink {
-        bottom: var(--counter-offset);
+        bottom: var(--drink-bottom);
         width: min(40vw, 150px);
+        object-position: center bottom;
       }
       .drink-stage .arrow {
-        bottom: calc(var(--counter-offset) + 52px);
+        bottom: calc(var(--drink-bottom) + 52px);
       }
       .title-drink-stage {
         overflow: hidden;
@@ -385,6 +402,9 @@
       @media (max-height: 680px) {
         .screen {
           --counter-offset: calc(22vh + min(11.8vw, 61px));
+          /* Short screens lift the backdrop (background-position: center 78%),
+             which moves the lip to 22% + 59/864 or 59/1536 of the cover size. */
+          --counter-lip: calc(22vh + max(min(6.84vw, 35.6px), 3.85vh));
           --title-after-stage: calc(62px + 9vh + env(safe-area-inset-bottom));
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
           gap: 6px;
@@ -575,6 +595,13 @@
           min-height: 34px;
           padding: 3px 8px;
           font-size: 15px;
+        }
+      }
+      @media (max-width: 339px) and (min-height: 681px) {
+        .hud {
+          font-size: 16px;
+          gap: 6px;
+          padding: 6px 8px;
         }
       }
       @media (max-width: 380px) {
@@ -1273,6 +1300,19 @@
             }
           };
         }
+        fitRoundDrink(screen);
+      }
+
+      // Let the glass rest on the counter, but never under the bottom panel:
+      // --footer-top is how far the panel's top edge is above the screen's
+      // bottom edge, and CSS keeps the glass at least 10px above it.
+      function fitRoundDrink(screen) {
+        const footer = screen && screen.querySelector("#bottom");
+        if (!footer) return;
+        const gapToFooter =
+          screen.getBoundingClientRect().bottom -
+          footer.getBoundingClientRect().top;
+        screen.style.setProperty("--footer-top", `${Math.ceil(gapToFooter)}px`);
       }
 
       function browse(step) {
@@ -1328,6 +1368,15 @@
           buildRun();
           showRound();
         };
+      }
+
+      window.addEventListener("resize", () => {
+        if (currentView === "round") fitRoundDrink(root.firstElementChild);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (currentView === "round") fitRoundDrink(root.firstElementChild);
+        });
       }
 
       showTitle();
