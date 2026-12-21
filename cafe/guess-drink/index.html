@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,485 +7,217 @@
     <title>Guess the Drink</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet" />
     <style>
-      html,
-      body,
-      #game-container {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        background: #2a1a10;
-        overflow: hidden;
-      }
-      html {
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      body {
-        touch-action: pan-y;
-        font-family: "VT323", monospace;
-        color: #3b2314;
-      }
-      #game-container {
-        display: flex;
-        justify-content: center;
-      }
+      html, body, #game-container { width: 100%; height: 100%; margin: 0; padding: 0; background: #2a1a10; overflow: hidden; }
+      html { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      body { touch-action: pan-y; font-family: 'VT323', monospace; color: #3b2314; }
+      #game-container { display: flex; justify-content: center; }
       .screen {
         --counter-offset: max(28.8vh, min(51.2vw, 266px));
-        --title-after-stage: calc(84px + 8vh + env(safe-area-inset-bottom));
-        position: relative;
-        width: 100%;
-        max-width: 520px;
-        height: 100%;
-        background:
-          url("assets/pictures/minimal-cafe-bg.webp") center bottom / cover
-            no-repeat,
-          #6b4128;
+        --ui-radius: 18px;
+        --title-after-stage: calc(84px + 12vh + env(safe-area-inset-bottom));
+        position: relative; width: 100%; max-width: 520px; height: 100%;
+        background: url('assets/pictures/minimal-cafe-bg.webp') center bottom / cover no-repeat, #6b4128;
         image-rendering: pixelated;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
-        box-sizing: border-box;
-        gap: 10px;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 12px 12px calc(18px + env(safe-area-inset-bottom)); box-sizing: border-box; gap: 10px;
         overflow: hidden;
       }
       .title {
-        font-family: "Pixelify Sans", sans-serif;
-        font-weight: 700;
-        color: #fff3d6;
-        font-size: 44px;
-        text-shadow: 2px 2px 0 #3b2314;
-        margin-top: 6vh;
-        text-align: center;
+        font-family: 'Pixelify Sans', sans-serif; font-weight: 700; color: #fff3d6;
+        font-size: 44px; text-shadow: 2px 2px 0 #3b2314; margin-top: 6vh; text-align: center;
       }
       .panel {
-        position: relative;
-        z-index: 2;
-        background: rgba(255, 243, 214, 0.94);
-        border: 0;
-        box-shadow: none;
-        padding: 8px 10px;
-        width: 100%;
-        box-sizing: border-box;
-        font-size: 22px;
-        line-height: 1.2;
+        position: relative; z-index: 2;
+        background: #fff1d5; border: 2px solid #bd8c4d; border-radius: var(--ui-radius);
+        box-shadow: 0 4px 0 rgba(103, 62, 27, .48), 0 9px 18px rgba(43, 23, 10, .24);
+        padding: 8px 10px; width: 100%; box-sizing: border-box; font-size: 22px; line-height: 1.2;
       }
       .language-switch {
-        flex: 0 0 auto;
-        width: 100%;
-        min-height: 34px;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 5px;
-        z-index: 4;
+        flex: 0 0 auto; width: 100%; min-height: 34px; display: flex;
+        justify-content: flex-end; align-items: center; gap: 5px; z-index: 4;
       }
       .language-switch button {
-        min-height: 34px;
-        padding: 4px 10px;
-        font-size: 16px;
-        line-height: 1;
+        min-height: 34px; padding: 4px 10px; font-size: 16px; line-height: 1;
       }
-      .language-switch button[aria-pressed="true"] {
-        background: #fff3d6;
-      }
-      button:focus-visible {
-        outline: 3px solid #fff3d6;
-        outline-offset: 3px;
-      }
-      .hud {
-        display: flex;
-        justify-content: space-between;
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 20px;
-      }
-      .clues {
-        margin: 0;
-        padding-left: 20px;
-        line-height: 1.22;
-      }
-      .clues li {
-        margin-bottom: 5px;
-      }
-      .clues li:last-child {
-        margin-bottom: 0;
-      }
-      .stage {
-        flex: 1 1 0;
-        width: 100%;
-        position: relative;
-        min-height: clamp(100px, 16vh, 190px);
-      }
+      .language-switch button[aria-pressed="true"] { background: #fff3d6; }
+      button:focus-visible { outline: 3px solid #fff3d6; outline-offset: 3px; }
+      .hud { display: flex; justify-content: space-between; font-family: 'Pixelify Sans', sans-serif; font-size: 20px; }
+      .clues { margin: 0; padding-left: 20px; line-height: 1.22; }
+      .clues li { margin-bottom: 5px; }
+      .clues li:last-child { margin-bottom: 0; }
+      .stage { flex: 1 1 0; width: 100%; position: relative; min-height: clamp(100px, 16vh, 190px); }
       .drink {
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        width: min(40%, 190px);
-        height: min(100%, 190px);
-        transform: translateX(-50%);
-        object-fit: contain;
-        object-position: center bottom;
-        image-rendering: pixelated;
-        z-index: 1;
-        pointer-events: none;
+        position: absolute; left: 50%; bottom: 0; width: min(36%, 175px); height: min(100%, 175px);
+        transform: translateX(-50%); object-fit: contain; object-position: center bottom;
+        image-rendering: pixelated; z-index: 1; pointer-events: none;
       }
-      .title-drink-stage {
-        overflow: hidden;
-      }
+      .title-drink-stage { overflow: hidden; }
       .title-drink-stage .drink {
-        --title-cup-bottom: max(
-          0px,
-          calc(var(--counter-offset) - var(--title-after-stage))
-        );
+        --title-cup-bottom: max(0px, calc(var(--counter-offset) - var(--title-after-stage)));
         bottom: var(--title-cup-bottom);
         max-height: max(0px, calc(100% - var(--title-cup-bottom)));
       }
       .round-footer {
-        flex: 0 0 auto;
-        min-height: max(132px, calc(var(--counter-offset) - 28px));
+        flex: 0 0 auto; width: min(86%, 370px);
+        min-height: max(132px, calc(var(--counter-offset) - 7px));
+        padding: 6px 18px 8px; display: flex; flex-direction: column;
+        align-items: center; justify-content: flex-start; gap: 5px;
+        background: #fff1d5; border: 2px solid #bd8c4d; border-radius: var(--ui-radius);
+        box-shadow: 0 4px 0 rgba(103, 62, 27, .48), 0 9px 18px rgba(43, 23, 10, .24);
       }
-      .drink.anim-left {
-        animation: slideL 0.25s ease-out;
+      .round-footer .name { margin: 0; font-size: clamp(14px, 4.6vw, 24px); white-space: nowrap; }
+      .round-footer .dots { margin: 0; }
+      .round-footer.is-locked .dots { display: none; }
+      .round-footer #action {
+        width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px;
       }
-      .drink.anim-right {
-        animation: slideR 0.25s ease-out;
+      .round-footer #action button {
+        width: 88%; max-width: 320px; min-height: 50px; padding: 8px 14px;
+        border: 2px solid #b97827; border-radius: var(--ui-radius);
+        background: #f4b94f; box-shadow: 0 4px 0 #986020, 0 7px 12px rgba(75, 42, 16, .2);
+        font-size: clamp(15px, 4.3vw, 21px);
       }
-      @keyframes slideL {
-        from {
-          opacity: 0;
-          transform: translateX(-20%);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(-50%);
-        }
+      .round-footer #action button:active {
+        transform: translateY(2px); box-shadow: 0 2px 0 #986020, 0 4px 8px rgba(75, 42, 16, .18);
       }
-      @keyframes slideR {
-        from {
-          opacity: 0;
-          transform: translateX(-80%);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(-50%);
-        }
-      }
-      .arrow {
-        position: absolute;
-        bottom: 30%;
-        z-index: 3;
-        width: 48px;
-        height: 48px;
-        min-height: 48px;
-        padding: 0;
-        font-size: 25px;
-      }
-      .arrow.l {
-        left: 8px;
-      }
-      .arrow.r {
-        right: 8px;
-      }
-      .name {
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 26px;
-        text-align: center;
-      }
+      .round-footer .result-ok, .round-footer .result-bad { font-size: 18px; line-height: 1.1; }
+      .round-footer .explanation { max-width: 100%; margin: 0; font-size: 14px; line-height: 1.1; }
+      .start-button { margin-bottom: 12vh; }
+      .drink.anim-left { animation: slideL .25s ease-out; }
+      .drink.anim-right { animation: slideR .25s ease-out; }
+      @keyframes slideL { from { opacity: 0; transform: translateX(-20%); } to { opacity: 1; transform: translateX(-50%); } }
+      @keyframes slideR { from { opacity: 0; transform: translateX(-80%); } to { opacity: 1; transform: translateX(-50%); } }
+      .arrow { position: absolute; bottom: 30%; z-index: 3; width: 48px; height: 48px; min-height: 48px; padding: 0; font-size: 25px; }
+      .arrow.l { left: 8px; }
+      .arrow.r { right: 8px; }
+      .name { font-family: 'Pixelify Sans', sans-serif; font-size: 26px; text-align: center; }
       .explanation {
-        max-width: 38ch;
-        margin: 8px auto 12px;
-        color: #3b2314;
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 18px;
-        line-height: 1.55;
-        text-align: center;
+        max-width: 38ch; margin: 8px auto 12px; color: #3b2314;
+        font-family: 'Pixelify Sans', sans-serif; font-size: 18px; line-height: 1.55; text-align: center;
       }
-      .dots {
-        text-align: center;
-        font-size: 22px;
-        letter-spacing: 6px;
-      }
+      .dots { text-align: center; font-size: 22px; letter-spacing: 6px; }
       button {
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 24px;
-        color: #3b2314;
-        background: #f2b653;
-        border: 2px solid #59391f;
-        box-shadow: 0 3px 0 #59391f;
-        padding: 10px 22px;
-        min-height: 56px;
-        cursor: pointer;
-        touch-action: manipulation;
+        font-family: 'Pixelify Sans', sans-serif; font-size: 24px; color: #3b2314;
+        background: #f2b653; border: 2px solid #59391f; border-radius: var(--ui-radius);
+        box-shadow: 0 3px 0 #59391f; padding: 10px 22px; min-height: 56px;
+        cursor: pointer; touch-action: manipulation;
+        transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
       }
-      button:active {
-        transform: translateY(2px);
-        box-shadow: 0 1px 0 #59391f;
-      }
-      button:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-      .result-ok {
-        color: #2f7a3a;
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 26px;
-      }
-      .result-bad {
-        color: #a8322a;
-        font-family: "Pixelify Sans", sans-serif;
-        font-size: 26px;
-      }
-      .stars {
-        font-size: 64px;
-        text-align: center;
-        letter-spacing: 8px;
-      }
-      .star-on {
-        color: #f2b51c;
-        text-shadow: 3px 3px 0 #3b2314;
-      }
-      .star-off {
-        color: transparent;
-        -webkit-text-stroke: 3px #3b2314;
-      }
-      .pop {
-        animation: pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
-      }
-      @keyframes pop {
-        from {
-          transform: scale(0.4);
-          opacity: 0;
-        }
-        to {
-          transform: scale(1);
-          opacity: 1;
+      button:active { transform: translateY(2px); box-shadow: 0 1px 0 #59391f; }
+      button:disabled { opacity: .5; cursor: default; }
+      @media (hover: hover) {
+        button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+        .round-footer #action button:hover:not(:disabled) {
+          box-shadow: 0 6px 0 #986020, 0 9px 14px rgba(75, 42, 16, .24);
         }
       }
-      .center {
-        text-align: center;
-      }
-      .instructions-panel {
-        font-size: 28px;
-      }
+      .result-ok { color: #2f7a3a; font-family: 'Pixelify Sans', sans-serif; font-size: 26px; }
+      .result-bad { color: #a8322a; font-family: 'Pixelify Sans', sans-serif; font-size: 26px; }
+      .stars { font-size: 64px; text-align: center; letter-spacing: 8px; }
+      .star-on { color: #f2b51c; text-shadow: 3px 3px 0 #3b2314; }
+      .star-off { color: transparent; -webkit-text-stroke: 3px #3b2314; }
+      .pop { animation: pop .4s cubic-bezier(.2,1.4,.4,1); }
+      @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .center { text-align: center; }
+      .instructions-panel { font-size: 28px; }
       @media (max-height: 680px) {
         .screen {
           --counter-offset: calc(22vh + min(11.8vw, 61px));
-          --title-after-stage: calc(62px + 8vh + env(safe-area-inset-bottom));
-          padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-          gap: 6px;
+          --title-after-stage: calc(62px + 9vh + env(safe-area-inset-bottom));
+          padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px;
           background-position: center 78%;
         }
-        .title {
-          margin-top: 0;
-          font-size: clamp(25px, 5vh, 34px);
-        }
-        .language-switch {
-          min-height: 28px;
-        }
-        .language-switch button {
-          min-height: 28px;
-          padding: 3px 9px;
-          font-size: 14px;
-        }
-        .panel {
-          padding: 5px 8px;
-          font-size: 18px;
-          line-height: 1.08;
-        }
-        .hud {
-          font-size: 16px;
-        }
-        .clues {
-          padding-left: 18px;
-          line-height: 1.05;
-        }
-        .clues li {
-          margin-bottom: 2px;
-        }
-        .stage {
-          min-height: clamp(64px, 13vh, 96px);
-        }
-        .round-footer {
-          min-height: max(110px, calc(var(--counter-offset) - 14px));
-        }
-        .arrow {
-          width: 42px;
-          height: 42px;
-          min-height: 42px;
-          font-size: 22px;
-        }
-        .name {
-          font-size: 21px;
-        }
-        .dots {
-          font-size: 18px;
-          letter-spacing: 4px;
-        }
-        .instructions-panel {
-          font-size: 18px;
-        }
-        .explanation {
-          margin: 4px auto 6px;
-          font-size: 16px;
-          line-height: 1.2;
-        }
-        .result-ok,
-        .result-bad {
-          font-size: 21px;
-        }
-        button {
-          min-height: 44px;
-          padding: 6px 14px;
-          font-size: 18px;
-        }
+        .title { margin-top: 0; font-size: clamp(25px, 5vh, 34px); }
+        .start-button { margin-bottom: 9vh; }
+        .language-switch { min-height: 28px; }
+        .language-switch button { min-height: 28px; padding: 3px 9px; font-size: 14px; }
+        .panel { padding: 5px 8px; font-size: 18px; line-height: 1.08; }
+        .round-footer { width: min(92%, 370px); min-height: max(184px, calc(var(--counter-offset) - 14px)); padding: 6px 12px 8px; gap: 4px; }
+        .round-footer .name { font-size: clamp(14px, 4.6vw, 21px); }
+        .round-footer .dots { font-size: 16px; line-height: 1; letter-spacing: 3px; }
+        .round-footer #action { gap: 3px; }
+        .round-footer #action button { width: 92%; min-height: 40px; padding: 5px 10px; font-size: clamp(14px, 4vw, 18px); }
+        .round-footer .result-ok, .round-footer .result-bad { font-size: 16px; line-height: 1.05; }
+        .round-footer .explanation { font-size: clamp(12px, 3.8vw, 14px); line-height: 1.05; }
+        .hud { font-size: 16px; }
+        .clues { padding-left: 18px; line-height: 1.05; }
+        .clues li { margin-bottom: 2px; }
+        .stage { min-height: clamp(64px, 13vh, 96px); }
+        .arrow { width: 42px; height: 42px; min-height: 42px; font-size: 22px; }
+        .name { font-size: 21px; }
+        .dots { font-size: 18px; letter-spacing: 4px; }
+        .instructions-panel { font-size: 18px; }
+        .explanation { margin: 4px auto 6px; font-size: 16px; line-height: 1.2; }
+        .result-ok, .result-bad { font-size: 21px; }
+        button { min-height: 44px; padding: 6px 14px; font-size: 18px; }
       }
       @media (max-height: 440px) {
         .screen {
-          --title-after-stage: calc(41px + 8vh + env(safe-area-inset-bottom));
-          padding: 4px 7px calc(4px + env(safe-area-inset-bottom));
-          gap: 3px;
+          --title-after-stage: calc(41px + 7vh + env(safe-area-inset-bottom));
+          padding: 4px 7px calc(4px + env(safe-area-inset-bottom)); gap: 3px;
         }
-        .language-switch {
-          min-height: 24px;
-        }
-        .language-switch button {
-          min-height: 24px;
-          padding: 2px 7px;
-        }
-        .panel {
-          padding: 3px 5px;
-          font-size: 15px;
-          line-height: 1;
-        }
-        .hud {
-          font-size: 14px;
-        }
-        .clues {
-          padding-left: 16px;
-          line-height: 1;
-        }
-        .clues li {
-          margin-bottom: 1px;
-        }
-        .stage {
-          min-height: 48px;
-        }
-        .round-footer {
-          min-height: max(96px, calc(var(--counter-offset) - 7px));
-        }
-        .arrow {
-          width: 34px;
-          height: 34px;
-          min-height: 34px;
-          font-size: 18px;
-        }
-        .name {
-          font-size: 17px;
-        }
-        .dots {
-          font-size: 14px;
-          letter-spacing: 3px;
-        }
-        .instructions-panel {
-          font-size: 15px;
-        }
-        .explanation {
-          margin: 2px auto 3px;
-          font-size: 13px;
-          line-height: 1.05;
-        }
-        .result-ok,
-        .result-bad {
-          font-size: 17px;
-        }
-        button {
-          min-height: 34px;
-          padding: 3px 8px;
-          font-size: 15px;
-        }
+        .start-button { margin-bottom: 7vh; }
+        .language-switch { min-height: 24px; }
+        .language-switch button { min-height: 24px; padding: 2px 7px; }
+        .panel { padding: 3px 5px; font-size: 15px; line-height: 1; }
+        .round-footer { min-height: max(160px, calc(var(--counter-offset) - 7px)); padding: 5px 9px 7px; gap: 3px; }
+        .round-footer #action { gap: 2px; }
+        .round-footer #action button { width: 94%; min-height: 32px; padding: 2px 6px; font-size: 14px; }
+        .round-footer .name { font-size: 16px; }
+        .round-footer .dots { font-size: 14px; }
+        .round-footer .result-ok, .round-footer .result-bad { font-size: 14px; }
+        .round-footer .explanation { font-size: 12px; line-height: 1; }
+        .hud { font-size: 14px; }
+        .clues { padding-left: 16px; line-height: 1; }
+        .clues li { margin-bottom: 1px; }
+        .stage { min-height: 48px; }
+        .arrow { width: 34px; height: 34px; min-height: 34px; font-size: 18px; }
+        .name { font-size: 17px; }
+        .dots { font-size: 14px; letter-spacing: 3px; }
+        .instructions-panel { font-size: 15px; }
+        .explanation { margin: 2px auto 3px; font-size: 13px; line-height: 1.05; }
+        .result-ok, .result-bad { font-size: 17px; }
+        button { min-height: 34px; padding: 3px 8px; font-size: 15px; }
       }
       @media (max-width: 380px) {
-        .screen {
-          padding-left: 8px;
-          padding-right: 8px;
-        }
-        .clues {
-          padding-left: 18px;
-        }
+        .screen { padding-left: 8px; padding-right: 8px; }
+        .clues { padding-left: 18px; }
       }
       @media (max-width: 380px) and (max-height: 680px) {
-        .panel {
-          padding: 4px 6px;
-          font-size: 16px;
-          line-height: 1.04;
-        }
-        .clues {
-          padding-left: 16px;
-          line-height: 1;
-        }
-        .clues li {
-          margin-bottom: 1px;
-        }
-        .name {
-          font-size: 19px;
-        }
-        .dots {
-          font-size: 16px;
-          letter-spacing: 3px;
-        }
-        .explanation {
-          font-size: 14px;
-          line-height: 1.08;
-        }
-        button {
-          min-height: 38px;
-          padding: 4px 10px;
-          font-size: 16px;
-        }
+        .panel { padding: 4px 6px; font-size: 16px; line-height: 1.04; }
+        .round-footer { width: 92%; padding: 5px 8px 7px; gap: 3px; }
+        .round-footer .name { font-size: 15px; }
+        .round-footer .dots { font-size: 14px; }
+        .round-footer #action { gap: 2px; }
+        .round-footer #action button { width: 94%; min-height: 36px; padding: 3px 8px; font-size: 15px; }
+        .round-footer .result-ok, .round-footer .result-bad { font-size: 15px; }
+        .round-footer .explanation { font-size: 12px; line-height: 1; }
+        .clues { padding-left: 16px; line-height: 1; }
+        .clues li { margin-bottom: 1px; }
+        .name { font-size: 19px; }
+        .dots { font-size: 16px; letter-spacing: 3px; }
+        .explanation { font-size: 14px; line-height: 1.08; }
+        button { min-height: 38px; padding: 4px 10px; font-size: 16px; }
       }
       @media (max-width: 380px) and (max-height: 440px) {
-        .screen {
-          gap: 2px;
-          padding-left: 5px;
-          padding-right: 5px;
-        }
-        .panel {
-          padding: 2px 4px;
-          font-size: 14px;
-        }
-        .clues {
-          padding-left: 14px;
-        }
-        .name {
-          font-size: 16px;
-        }
-        .dots {
-          font-size: 13px;
-          letter-spacing: 2px;
-        }
-        .explanation {
-          font-size: 12px;
-          line-height: 1;
-        }
-        .language-switch {
-          min-height: 22px;
-        }
-        .language-switch button {
-          min-height: 22px;
-          padding: 2px 6px;
-        }
-        button {
-          min-height: 32px;
-          padding: 2px 6px;
-          font-size: 14px;
-        }
+        .screen { gap: 2px; padding-left: 5px; padding-right: 5px; }
+        .panel { padding: 2px 4px; font-size: 14px; }
+        .round-footer { width: 92%; padding: 4px 6px 5px; gap: 2px; }
+        .round-footer .name { font-size: 14px; }
+        .round-footer .dots { font-size: 13px; }
+        .round-footer #action { gap: 1px; }
+        .round-footer #action button { min-height: 30px; padding: 2px 5px; font-size: 13px; }
+        .round-footer .result-ok, .round-footer .result-bad { font-size: 14px; }
+        .round-footer .explanation { font-size: 11px; line-height: 1; }
+        .clues { padding-left: 14px; }
+        .name { font-size: 16px; }
+        .dots { font-size: 13px; letter-spacing: 2px; }
+        .explanation { font-size: 12px; line-height: 1; }
+        .language-switch { min-height: 22px; }
+        .language-switch button { min-height: 22px; padding: 2px 6px; }
+        button { min-height: 32px; padding: 2px 6px; font-size: 14px; }
       }
     </style>
   </head>
@@ -494,331 +226,260 @@
     <script type="module">
       // The complete question bank lives here so the game can be shared as one HTML file.
       const DRINKS = {
-        latte: {
-          name: "Latte",
-          alts: ["cappuccino", "flat-white"],
+        'latte': {
+          name: 'Latte', alts: ['cappuccino', 'flat-white'],
           clues: [
             'When a guest just says "the usual coffee, please", this is what the barista starts making.',
-            "It comes in our biggest hot coffee cup, with lots of steamed milk and only a thin layer of foam.",
-            "It is our best-selling milk coffee of all.",
+            'It comes in our biggest hot coffee cup, with lots of steamed milk and only a thin layer of foam.',
+            'It is our best-selling milk coffee of all.'
           ],
-          explain:
-            "The Latte is our default order: big hot cup, plenty of steamed milk, thin foam.",
+          explain: 'The Latte is our default order: big hot cup, plenty of steamed milk, thin foam.'
         },
-        cappuccino: {
-          name: "Cappuccino",
-          alts: ["latte", "mocha"],
+        'cappuccino': {
+          name: 'Cappuccino', alts: ['latte', 'mocha'],
           clues: [
-            "Unsure guests staring at the menu board often settle on this safe classic.",
-            "Its signature is a tall, thick cap of airy milk foam on top.",
-            "Just espresso and milk underneath, no chocolate mixed in, in a medium cup.",
+            'Unsure guests staring at the menu board often settle on this safe classic.',
+            'Its signature is a tall, thick cap of airy milk foam on top.',
+            'Just espresso and milk underneath, no chocolate mixed in, in a medium cup.'
           ],
-          explain:
-            "The Cappuccino is the safe pick, famous for its thick foam and no chocolate.",
+          explain: 'The Cappuccino is the safe pick, famous for its thick foam and no chocolate.'
         },
-        "flat-white": {
-          name: "Flat White",
-          alts: ["latte", "cappuccino"],
+        'flat-white': {
+          name: 'Flat White', alts: ['latte', 'cappuccino'],
           clues: [
-            "Visitors from Australia and the UK order it without even glancing at the menu.",
-            "Regulars switch to it when they want a stronger espresso taste than their usual milk coffee.",
-            "Served in a smaller cup with silky, velvety milk and almost no foam.",
+            'Visitors from Australia and the UK order it without even glancing at the menu.',
+            'Regulars switch to it when they want a stronger espresso taste than their usual milk coffee.',
+            'Served in a smaller cup with silky, velvety milk and almost no foam.'
           ],
-          explain:
-            "The Flat White: smaller, stronger, with silky microfoam milk.",
+          explain: 'The Flat White: smaller, stronger, with silky microfoam milk.'
         },
-        "iced-latte": {
-          name: "Iced Latte",
-          alts: ["cold-brew", "iced-matcha"],
+        'iced-latte': {
+          name: 'Iced Latte', alts: ['cold-brew', 'iced-matcha'],
           clues: [
-            "On hot afternoons, this outsells every hot coffee on our menu.",
-            "A shot of freshly pulled espresso is poured straight over ice.",
-            "Then it is topped up with plenty of cold milk, making pretty layers in the glass.",
+            'On hot afternoons, this outsells every hot coffee on our menu.',
+            'A shot of freshly pulled espresso is poured straight over ice.',
+            'Then it is topped up with plenty of cold milk, making pretty layers in the glass.'
           ],
-          explain:
-            "The Iced Latte is espresso and milk over ice, not steeped coffee or tea.",
+          explain: 'The Iced Latte is espresso and milk over ice, not steeped coffee or tea.'
         },
-        americano: {
-          name: "Americano / Long Black",
-          alts: ["espresso", "latte"],
+        'americano': {
+          name: 'Americano / Long Black', alts: ['espresso', 'latte'],
           clues: [
-            "Morning, noon or late afternoon, someone is always ordering this.",
-            "It starts as espresso, then gets topped with hot water for a full-sized cup.",
-            "No milk at all: just a long, dark black coffee.",
+            'Morning, noon or late afternoon, someone is always ordering this.',
+            'It starts as espresso, then gets topped with hot water for a full-sized cup.',
+            'No milk at all: just a long, dark black coffee.'
           ],
-          explain:
-            "The Americano / Long Black is espresso stretched with hot water, no milk.",
+          explain: 'The Americano / Long Black is espresso stretched with hot water, no milk.'
         },
-        mocha: {
-          name: "Mocha",
-          alts: ["hot-chocolate", "cappuccino"],
+        'mocha': {
+          name: 'Mocha', alts: ['hot-chocolate', 'cappuccino'],
           clues: [
             'This is the "I want dessert but it\'s 10 a.m." order.',
-            "Chocolate sauce is stirred into steamed milk in a big mug.",
-            "And it still gets a real shot of espresso for a caffeine kick.",
+            'Chocolate sauce is stirred into steamed milk in a big mug.',
+            'And it still gets a real shot of espresso for a caffeine kick.'
           ],
-          explain:
-            "The Mocha mixes espresso, milk and chocolate: dessert with coffee.",
+          explain: 'The Mocha mixes espresso, milk and chocolate: dessert with coffee.'
         },
-        "hot-chocolate": {
-          name: "Hot Chocolate",
-          alts: ["mocha", "chai-latte"],
+        'hot-chocolate': {
+          name: 'Hot Chocolate', alts: ['mocha', 'chai-latte'],
           clues: [
-            "Kids love it, and evening tables order it by the pot-load.",
-            "Rich melted chocolate and warm milk, often topped with marshmallows.",
-            "There is no espresso and no tea in it at all; it is our top non-coffee seller.",
+            'Kids love it, and evening tables order it by the pot-load.',
+            'Rich melted chocolate and warm milk, often topped with marshmallows.',
+            'There is no espresso and no tea in it at all; it is our top non-coffee seller.'
           ],
-          explain:
-            "Hot Chocolate: chocolate and milk with no espresso, our biggest non-coffee seller.",
+          explain: 'Hot Chocolate: chocolate and milk with no espresso, our biggest non-coffee seller.'
         },
-        "cold-brew": {
-          name: "Cold Brew",
-          alts: ["iced-latte", "americano"],
+        'cold-brew': {
+          name: 'Cold Brew', alts: ['iced-latte', 'americano'],
           clues: [
-            "A summer regular that costs a little extra here.",
-            "Coffee grounds are steeped in cold water for many hours instead of using an espresso machine.",
-            "Served dark and smooth over ice, usually without milk.",
+            'A summer regular that costs a little extra here.',
+            'Coffee grounds are steeped in cold water for many hours instead of using an espresso machine.',
+            'Served dark and smooth over ice, usually without milk.'
           ],
-          explain:
-            "Cold Brew is steeped slowly in cold water, not pulled as espresso.",
+          explain: 'Cold Brew is steeped slowly in cold water, not pulled as espresso.'
         },
-        "chai-latte": {
-          name: "Chai Latte",
-          alts: ["hot-chocolate", "latte"],
+        'chai-latte': {
+          name: 'Chai Latte', alts: ['hot-chocolate', 'latte'],
           clues: [
-            "Customers who skip coffee keep coming back for this warm mug again and again.",
-            "It is brewed from black tea with cinnamon, cardamom, ginger and clove.",
-            "Steamed milk is added, and it often gets a cinnamon stick on the side.",
+            'Customers who skip coffee keep coming back for this warm mug again and again.',
+            'It is brewed from black tea with cinnamon, cardamom, ginger and clove.',
+            'Steamed milk is added, and it often gets a cinnamon stick on the side.'
           ],
-          explain:
-            "The Chai Latte is spiced tea with milk, no coffee or chocolate.",
+          explain: 'The Chai Latte is spiced tea with milk, no coffee or chocolate.'
         },
-        "iced-matcha": {
-          name: "Iced Matcha",
-          alts: ["iced-latte", "iced-tea"],
+        'iced-matcha': {
+          name: 'Iced Matcha', alts: ['iced-latte', 'iced-tea'],
           clues: [
-            "It is the fastest-growing order among our younger customers.",
-            "Powdered green tea is whisked into a bright green layer.",
-            "It is poured over ice, usually with milk here, so it looks green on white.",
+            'It is the fastest-growing order among our younger customers.',
+            'Powdered green tea is whisked into a bright green layer.',
+            'It is poured over ice, usually with milk here, so it looks green on white.'
           ],
-          explain: "Iced Matcha is whisked green tea powder over ice and milk.",
+          explain: 'Iced Matcha is whisked green tea powder over ice and milk.'
         },
-        espresso: {
-          name: "Espresso / Short Black",
-          alts: ["americano", "flat-white"],
+        'espresso': {
+          name: 'Espresso / Short Black', alts: ['americano', 'flat-white'],
           clues: [
-            "Regulars perched at the bar like to knock this back in a couple of sips.",
-            "It is served in a tiny cup, with a golden crema on top.",
-            "A pure concentrated shot: no added water and no milk.",
+            'Regulars perched at the bar like to knock this back in a couple of sips.',
+            'It is served in a tiny cup, with a golden crema on top.',
+            'A pure concentrated shot: no added water and no milk.'
           ],
-          explain:
-            "The Espresso / Short Black is a tiny, concentrated shot on its own.",
+          explain: 'The Espresso / Short Black is a tiny, concentrated shot on its own.'
         },
-        "iced-tea": {
-          name: "Iced Tea",
-          alts: ["iced-matcha", "cold-brew"],
+        'iced-tea': {
+          name: 'Iced Tea', alts: ['iced-matcha', 'cold-brew'],
           clues: [
-            "A popular chilled pick for guests avoiding both coffee and milk.",
-            "It is brewed tea, cooled and served over ice in a tall glass.",
-            "Flavored with peach or lemon, it glows a clear amber color.",
+            'A popular chilled pick for guests avoiding both coffee and milk.',
+            'It is brewed tea, cooled and served over ice in a tall glass.',
+            'Flavored with peach or lemon, it glows a clear amber color.'
           ],
-          explain:
-            "Iced Tea is chilled peach or lemon tea, with no coffee and no milk.",
-        },
+          explain: 'Iced Tea is chilled peach or lemon tea, with no coffee and no milk.'
+        }
       };
 
       const ITALIAN_DRINKS = {
         latte: {
-          name: "Latte",
+          name: 'Latte',
           clues: [
-            "Quando un cliente dice solo «il solito caffè, per favore», il barista inizia a preparare questa bevanda.",
-            "È servito nella nostra tazza da caffè calda più grande, con tanto latte montato e solo un sottile strato di schiuma.",
-            "È il nostro caffè al latte più venduto.",
+            'Quando un cliente dice solo «il solito caffè, per favore», il barista inizia a preparare questa bevanda.',
+            'È servito nella nostra tazza da caffè calda più grande, con tanto latte montato e solo un sottile strato di schiuma.',
+            'È il nostro caffè al latte più venduto.'
           ],
-          explain:
-            "Il Latte è la nostra scelta classica: tazza grande, molto latte montato e poca schiuma.",
+          explain: 'Il Latte è la nostra scelta classica: tazza grande, molto latte montato e poca schiuma.'
         },
         cappuccino: {
-          name: "Cappuccino",
+          name: 'Cappuccino',
           clues: [
-            "Gli indecisi davanti al menu spesso scelgono questo grande classico.",
-            "La sua caratteristica è uno strato alto e soffice di schiuma di latte.",
-            "Sotto ci sono solo espresso e latte, senza cioccolato, in una tazza media.",
+            'Gli indecisi davanti al menu spesso scelgono questo grande classico.',
+            'La sua caratteristica è uno strato alto e soffice di schiuma di latte.',
+            'Sotto ci sono solo espresso e latte, senza cioccolato, in una tazza media.'
           ],
-          explain:
-            "Il Cappuccino è un classico, famoso per la sua schiuma alta e per l’assenza di cioccolato.",
+          explain: 'Il Cappuccino è un classico, famoso per la sua schiuma alta e per l’assenza di cioccolato.'
         },
-        "flat-white": {
-          name: "Flat white",
+        'flat-white': {
+          name: 'Flat white',
           clues: [
-            "I visitatori australiani e britannici lo ordinano senza nemmeno guardare il menu.",
-            "I clienti abituali lo scelgono quando vogliono un gusto di espresso più intenso rispetto al solito caffè al latte.",
-            "È servito in una tazza più piccola, con latte setoso e quasi senza schiuma.",
+            'I visitatori australiani e britannici lo ordinano senza nemmeno guardare il menu.',
+            'I clienti abituali lo scelgono quando vogliono un gusto di espresso più intenso rispetto al solito caffè al latte.',
+            'È servito in una tazza più piccola, con latte setoso e quasi senza schiuma.'
           ],
-          explain:
-            "Il Flat white è più piccolo e intenso, con latte setoso e micro-schiuma.",
+          explain: 'Il Flat white è più piccolo e intenso, con latte setoso e micro-schiuma.'
         },
-        "iced-latte": {
-          name: "Latte freddo",
+        'iced-latte': {
+          name: 'Latte freddo',
           clues: [
-            "Nelle giornate calde vende più di qualsiasi caffè caldo del nostro menu.",
-            "Un espresso appena fatto viene versato direttamente sul ghiaccio.",
-            "Poi si aggiunge molto latte freddo, creando bei strati nel bicchiere.",
+            'Nelle giornate calde vende più di qualsiasi caffè caldo del nostro menu.',
+            'Un espresso appena fatto viene versato direttamente sul ghiaccio.',
+            'Poi si aggiunge molto latte freddo, creando bei strati nel bicchiere.'
           ],
-          explain:
-            "Il Latte freddo unisce espresso e latte con ghiaccio, non caffè a infusione o tè.",
+          explain: 'Il Latte freddo unisce espresso e latte con ghiaccio, non caffè a infusione o tè.'
         },
         americano: {
-          name: "Americano / caffè lungo",
+          name: 'Americano / caffè lungo',
           clues: [
-            "Mattina, mezzogiorno o tardo pomeriggio: c’è sempre qualcuno che lo ordina.",
-            "Si parte dall’espresso, poi si aggiunge acqua calda per ottenere una tazza grande.",
-            "Niente latte: solo caffè nero, lungo e intenso.",
+            'Mattina, mezzogiorno o tardo pomeriggio: c’è sempre qualcuno che lo ordina.',
+            'Si parte dall’espresso, poi si aggiunge acqua calda per ottenere una tazza grande.',
+            'Niente latte: solo caffè nero, lungo e intenso.'
           ],
-          explain:
-            "L’Americano, o caffè lungo, è espresso allungato con acqua calda e senza latte.",
+          explain: 'L’Americano, o caffè lungo, è espresso allungato con acqua calda e senza latte.'
         },
         mocha: {
-          name: "Mocaccino",
+          name: 'Mocaccino',
           clues: [
-            "È la scelta di chi pensa: «Vorrei un dolce, anche se sono le dieci del mattino».",
-            "La salsa al cioccolato viene mescolata al latte montato in una tazza grande.",
-            "E c’è anche una vera dose di espresso per una carica di caffeina.",
+            'È la scelta di chi pensa: «Vorrei un dolce, anche se sono le dieci del mattino».',
+            'La salsa al cioccolato viene mescolata al latte montato in una tazza grande.',
+            'E c’è anche una vera dose di espresso per una carica di caffeina.'
           ],
-          explain:
-            "Il Mocaccino unisce espresso, latte e cioccolato: un dolce con una carica di caffè.",
+          explain: 'Il Mocaccino unisce espresso, latte e cioccolato: un dolce con una carica di caffè.'
         },
-        "hot-chocolate": {
-          name: "Cioccolata calda",
+        'hot-chocolate': {
+          name: 'Cioccolata calda',
           clues: [
-            "Piace ai bambini e la sera viene ordinata in grandi quantità.",
-            "Cioccolato fuso e latte caldo, spesso con marshmallow in cima.",
-            "Non contiene né espresso né tè: è la bevanda senza caffè più richiesta.",
+            'Piace ai bambini e la sera viene ordinata in grandi quantità.',
+            'Cioccolato fuso e latte caldo, spesso con marshmallow in cima.',
+            'Non contiene né espresso né tè: è la bevanda senza caffè più richiesta.'
           ],
-          explain:
-            "La cioccolata calda è fatta con cioccolato e latte, senza espresso: la nostra bevanda senza caffè più richiesta.",
+          explain: 'La cioccolata calda è fatta con cioccolato e latte, senza espresso: la nostra bevanda senza caffè più richiesta.'
         },
-        "cold-brew": {
-          name: "Caffè a infusione fredda",
+        'cold-brew': {
+          name: 'Caffè a infusione fredda',
           clues: [
-            "È una bevanda estiva molto richiesta, che qui costa un po’ di più.",
-            "I fondi di caffè restano in infusione in acqua fredda per molte ore, senza usare la macchina per espresso.",
-            "È servito freddo, liscio e scuro, di solito senza latte.",
+            'È una bevanda estiva molto richiesta, che qui costa un po’ di più.',
+            'I fondi di caffè restano in infusione in acqua fredda per molte ore, senza usare la macchina per espresso.',
+            'È servito freddo, liscio e scuro, di solito senza latte.'
           ],
-          explain:
-            "Il caffè a infusione fredda riposa lentamente in acqua fredda: non viene estratto come un espresso.",
+          explain: 'Il caffè a infusione fredda riposa lentamente in acqua fredda: non viene estratto come un espresso.'
         },
-        "chai-latte": {
-          name: "Chai latte",
+        'chai-latte': {
+          name: 'Chai latte',
           clues: [
-            "Chi evita il caffè torna spesso per questa bevanda calda.",
-            "Si prepara con tè nero, cannella, cardamomo, zenzero e chiodi di garofano.",
-            "Si aggiunge latte montato e spesso si accompagna con una stecca di cannella.",
+            'Chi evita il caffè torna spesso per questa bevanda calda.',
+            'Si prepara con tè nero, cannella, cardamomo, zenzero e chiodi di garofano.',
+            'Si aggiunge latte montato e spesso si accompagna con una stecca di cannella.'
           ],
-          explain:
-            "Il Chai latte è tè speziato con latte, senza caffè né cioccolato.",
+          explain: 'Il Chai latte è tè speziato con latte, senza caffè né cioccolato.'
         },
-        "iced-matcha": {
-          name: "Matcha freddo",
+        'iced-matcha': {
+          name: 'Matcha freddo',
           clues: [
-            "È la bevanda che sta crescendo più rapidamente tra i clienti giovani.",
-            "Il tè verde in polvere viene stemperato fino a creare uno strato verde brillante.",
-            "Si versa sul ghiaccio, spesso con latte, creando un contrasto tra verde e bianco.",
+            'È la bevanda che sta crescendo più rapidamente tra i clienti giovani.',
+            'Il tè verde in polvere viene stemperato fino a creare uno strato verde brillante.',
+            'Si versa sul ghiaccio, spesso con latte, creando un contrasto tra verde e bianco.'
           ],
-          explain:
-            "Il Matcha freddo è tè verde in polvere, sbattuto e servito con ghiaccio e latte.",
+          explain: 'Il Matcha freddo è tè verde in polvere, sbattuto e servito con ghiaccio e latte.'
         },
         espresso: {
-          name: "Espresso / caffè ristretto",
+          name: 'Espresso / caffè ristretto',
           clues: [
-            "I clienti abituali al bancone lo bevono in un paio di sorsi.",
-            "È servito in una tazzina, con una crema dorata in superficie.",
-            "Un caffè concentrato e puro: senza acqua aggiunta e senza latte.",
+            'I clienti abituali al bancone lo bevono in un paio di sorsi.',
+            'È servito in una tazzina, con una crema dorata in superficie.',
+            'Un caffè concentrato e puro: senza acqua aggiunta e senza latte.'
           ],
-          explain:
-            "L’Espresso, o caffè ristretto, è una piccola dose concentrata servita da sola.",
+          explain: 'L’Espresso, o caffè ristretto, è una piccola dose concentrata servita da sola.'
         },
-        "iced-tea": {
-          name: "Tè freddo",
+        'iced-tea': {
+          name: 'Tè freddo',
           clues: [
-            "Una bevanda fresca molto amata da chi evita sia il caffè sia il latte.",
-            "Il tè viene preparato, raffreddato e servito con ghiaccio in un bicchiere alto.",
-            "Al gusto di pesca o limone, ha un colore ambrato e limpido.",
+            'Una bevanda fresca molto amata da chi evita sia il caffè sia il latte.',
+            'Il tè viene preparato, raffreddato e servito con ghiaccio in un bicchiere alto.',
+            'Al gusto di pesca o limone, ha un colore ambrato e limpido.'
           ],
-          explain:
-            "Il tè freddo è tè alla pesca o al limone, senza caffè né latte.",
-        },
+          explain: 'Il tè freddo è tè alla pesca o al limone, senza caffè né latte.'
+        }
       };
 
       const UI = {
         en: {
-          pageTitle: "Guess the Drink",
-          title: "Guess the Drink",
-          subtitle: "A cozy café quiz in three rounds",
-          start: "Start",
-          howToPlay: "How to Play",
-          instructions:
-            "Read three clues. Use the arrows to browse the drinks. Pick the one you think matches!",
-          gotIt: "Got it!",
-          round: "Round",
-          choose: "Choose this drink",
-          correct: "★ Correct!",
+          pageTitle: 'Guess the Drink', title: 'Guess the Drink',
+          subtitle: 'A cozy café quiz in three rounds', start: 'Start',
+          howToPlay: 'How to Play', instructions: 'Read three clues. Use the arrows to browse the drinks. Pick the one you think matches!', gotIt: 'Got it!',
+          round: 'Round', choose: 'Choose this drink', correct: '★ Correct!',
           incorrect: (name) => `Not quite! You chose ${name}.`,
-          nextRound: "Next Round",
-          seeResults: "See Results",
-          results: "Results",
-          score: (value) => `${value} / 3 stars`,
-          playAgain: "Play Again",
-          messages: [
-            "Better luck next brew!",
-            "A good start, keep sipping!",
-            "So close, nearly a barista!",
-            "Perfect score! Master barista!",
-          ],
-          languageGroup: "Choose language",
-          english: "English",
-          italian: "Italian",
-          previousDrink: "Previous drink",
-          nextDrink: "Next drink",
-          option: (value) => `Option ${value} of 3`,
+          nextRound: 'Next Round', seeResults: 'See Results', results: 'Results',
+          score: (value) => `${value} / 3 stars`, playAgain: 'Play Again',
+          messages: ['Better luck next brew!', 'A good start, keep sipping!', 'So close, nearly a barista!', 'Perfect score! Master barista!'],
+          languageGroup: 'Choose language', english: 'English', italian: 'Italian',
+          previousDrink: 'Previous drink', nextDrink: 'Next drink',
+          option: (value) => `Option ${value} of 3`
         },
         it: {
-          pageTitle: "Indovina la bevanda",
-          title: "Indovina la bevanda",
-          subtitle: "Un quiz accogliente al caffè in tre round",
-          start: "Inizia",
-          howToPlay: "Come si gioca",
-          instructions:
-            "Leggi i tre indizi. Usa le frecce per scorrere le bevande. Scegli quella che pensi corrisponda!",
-          gotIt: "Ho capito!",
-          round: "Turno",
-          choose: "Scegli questa bevanda",
-          correct: "★ Esatto!",
+          pageTitle: 'Indovina la bevanda', title: 'Indovina la bevanda',
+          subtitle: 'Un quiz accogliente al caffè in tre round', start: 'Inizia',
+          howToPlay: 'Come si gioca', instructions: 'Leggi i tre indizi. Usa le frecce per scorrere le bevande. Scegli quella che pensi corrisponda!', gotIt: 'Ho capito!',
+          round: 'Turno', choose: 'Scegli questa bevanda', correct: '★ Esatto!',
           incorrect: (name) => `Non proprio! Hai scelto ${name}.`,
-          nextRound: "Turno successivo",
-          seeResults: "Vedi i risultati",
-          results: "Risultati",
-          score: (value) => `${value} / 3 stelle`,
-          playAgain: "Gioca ancora",
-          messages: [
-            "Ci riproverai al prossimo caffè!",
-            "Un buon inizio, continua così!",
-            "Ci sei quasi, quasi barista!",
-            "Punteggio perfetto! Barista provetto!",
-          ],
-          languageGroup: "Seleziona la lingua",
-          english: "Inglese",
-          italian: "Italiano",
-          previousDrink: "Bevanda precedente",
-          nextDrink: "Bevanda successiva",
-          option: (value) => `Opzione ${value} di 3`,
-        },
+          nextRound: 'Turno successivo', seeResults: 'Vedi i risultati', results: 'Risultati',
+          score: (value) => `${value} / 3 stelle`, playAgain: 'Gioca ancora',
+          messages: ['Ci riproverai al prossimo caffè!', 'Un buon inizio, continua così!', 'Ci sei quasi, quasi barista!', 'Punteggio perfetto! Barista provetto!'],
+          languageGroup: 'Seleziona la lingua', english: 'Inglese', italian: 'Italiano',
+          previousDrink: 'Bevanda precedente', nextDrink: 'Bevanda successiva',
+          option: (value) => `Opzione ${value} di 3`
+        }
       };
 
-      const root = document.getElementById("game-container");
+      const root = document.getElementById('game-container');
       const TOTAL_ROUNDS = 3;
-      let language = "en";
-      let currentView = "title";
+      let language = 'en';
+      let currentView = 'title';
       let seenInstructions = false;
       let rounds = [];
       let roundIndex = 0;
@@ -827,14 +488,14 @@
       let locked = false;
       let submittedPick = null;
       let submittedCorrect = false;
-      let animationDirection = "";
+      let animationDirection = '';
 
       // Audio starts after the player's first tap, as required by browsers.
-      const music = new Audio("assets/audio/cafe-music.mp3");
+      const music = new Audio('assets/audio/cafe-music.mp3');
       music.loop = true;
       music.volume = Math.max(0, Math.min(1, 0.35));
-      const sfxCorrect = new Audio("assets/audio/correct.mp3");
-      const sfxWrong = new Audio("assets/audio/wrong.mp3");
+      const sfxCorrect = new Audio('assets/audio/correct.mp3');
+      const sfxWrong = new Audio('assets/audio/wrong.mp3');
       let audioCtx = null;
 
       function startMusic() {
@@ -851,13 +512,10 @@
           audioCtx = audioCtx || new AudioContext();
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "square";
+          osc.type = 'square';
           osc.frequency.value = 660;
           gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(
-            0.001,
-            audioCtx.currentTime + 0.08,
-          );
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
           osc.connect(gain).connect(audioCtx.destination);
           osc.start();
           osc.stop(audioCtx.currentTime + 0.08);
@@ -880,7 +538,7 @@
       }
 
       function drinkText(id) {
-        return language === "it" ? ITALIAN_DRINKS[id] : DRINKS[id];
+        return language === 'it' ? ITALIAN_DRINKS[id] : DRINKS[id];
       }
 
       function render(html) {
@@ -888,8 +546,8 @@
         root.innerHTML = `
           <div class="screen">
             <div class="language-switch" role="group" aria-label="${copy.languageGroup}">
-              <button type="button" data-language-choice="en" aria-label="${copy.english}" aria-pressed="${language === "en"}">EN</button>
-              <button type="button" data-language-choice="it" aria-label="${copy.italian}" aria-pressed="${language === "it"}">IT</button>
+              <button type="button" data-language-choice="en" aria-label="${copy.english}" aria-pressed="${language === 'en'}">EN</button>
+              <button type="button" data-language-choice="it" aria-label="${copy.italian}" aria-pressed="${language === 'it'}">IT</button>
             </div>
             ${html}
           </div>
@@ -897,14 +555,14 @@
         document.documentElement.lang = language;
         document.title = copy.pageTitle;
         const screen = root.firstElementChild;
-        screen.querySelectorAll("[data-language-choice]").forEach((button) => {
+        screen.querySelectorAll('[data-language-choice]').forEach((button) => {
           button.onclick = () => changeLanguage(button.dataset.languageChoice);
         });
         return screen;
       }
 
       function changeLanguage(nextLanguage) {
-        if (nextLanguage !== "en" && nextLanguage !== "it") return;
+        if (nextLanguage !== 'en' && nextLanguage !== 'it') return;
         if (nextLanguage === language) return;
         language = nextLanguage;
         document.documentElement.lang = language;
@@ -913,37 +571,34 @@
       }
 
       function renderCurrentView() {
-        if (currentView === "title") renderTitle();
-        else if (currentView === "instructions") renderInstructions();
-        else if (currentView === "round") renderRound();
+        if (currentView === 'title') renderTitle();
+        else if (currentView === 'instructions') renderInstructions();
+        else if (currentView === 'round') renderRound();
         else renderResults();
       }
 
       function buildRun() {
         const answers = shuffle(Object.keys(DRINKS)).slice(0, TOTAL_ROUNDS);
-        rounds = answers.map((id) => ({
-          answer: id,
-          options: shuffle([id, ...DRINKS[id].alts]),
-        }));
+        rounds = answers.map((id) => ({ answer: id, options: shuffle([id, ...DRINKS[id].alts]) }));
         roundIndex = 0;
         stars = 0;
       }
 
       function showTitle() {
-        currentView = "title";
+        currentView = 'title';
         renderTitle();
       }
 
       function renderTitle() {
         const copy = UI[language];
-        const latte = drinkText("latte");
+        const latte = drinkText('latte');
         const screen = render(`
           <div class="title">${copy.title}</div>
           <div class="panel center" style="width:auto">${copy.subtitle}</div>
-          <div class="stage drink-stage title-drink-stage"><img class="drink" src="${imgPath("latte")}" alt="${latte.name}"></div>
-          <button id="start" type="button" style="margin-bottom:8vh">${copy.start}</button>
+          <div class="stage drink-stage title-drink-stage"><img class="drink" src="${imgPath('latte')}" alt="${latte.name}"></div>
+          <button id="start" class="start-button" type="button">${copy.start}</button>
         `);
-        screen.querySelector("#start").onclick = () => {
+        screen.querySelector('#start').onclick = () => {
           startMusic();
           click();
           buildRun();
@@ -957,7 +612,7 @@
       }
 
       function showInstructions() {
-        currentView = "instructions";
+        currentView = 'instructions';
         renderInstructions();
       }
 
@@ -969,20 +624,20 @@
           <div class="stage"></div>
           <button id="go" type="button" style="margin-bottom:8vh">${copy.gotIt}</button>
         `);
-        screen.querySelector("#go").onclick = () => {
+        screen.querySelector('#go').onclick = () => {
           click();
           showRound();
         };
       }
 
       function showRound(resetRound = true) {
-        currentView = "round";
+        currentView = 'round';
         if (resetRound) {
           browseIndex = 0;
           locked = false;
           submittedPick = null;
           submittedCorrect = false;
-          animationDirection = "";
+          animationDirection = '';
         }
         renderRound();
       }
@@ -991,54 +646,41 @@
         const copy = UI[language];
         const round = rounds[roundIndex];
         const drink = drinkText(round.answer);
-        const displayedId =
-          locked && !submittedCorrect
-            ? round.answer
-            : round.options[browseIndex];
+        const displayedId = locked && !submittedCorrect ? round.answer : round.options[browseIndex];
         const displayedDrink = drinkText(displayedId);
-        const clueItems = drink.clues
-          .map((clue) => `<li>${clue}</li>`)
-          .join("");
-        const dots = round.options
-          .map((_, index) => (index === browseIndex ? "●" : "○"))
-          .join("");
-        const displayedAnimation = animationDirection
-          ? ` ${animationDirection}`
-          : "";
+        const clueItems = drink.clues.map((clue) => `<li>${clue}</li>`).join('');
+        const dots = round.options.map((_, index) => index === browseIndex ? '●' : '○').join('');
+        const displayedAnimation = animationDirection ? ` ${animationDirection}` : '';
         const screen = render(`
           <div class="panel hud"><span>${copy.round} ${roundIndex + 1} / ${TOTAL_ROUNDS}</span><span>★ ${stars}</span></div>
-          <div class="panel"><ol class="clues">${clueItems}</ol></div>
+          <div class="panel clue-panel"><ol class="clues">${clueItems}</ol></div>
           <div class="stage drink-stage">
             <img class="drink${displayedAnimation}" id="drink" src="${imgPath(displayedId)}" alt="${displayedDrink.name}">
-            <button class="arrow l" id="prev" type="button" aria-label="${copy.previousDrink}" ${locked ? "disabled" : ""}>◀</button>
-            <button class="arrow r" id="next" type="button" aria-label="${copy.nextDrink}" ${locked ? "disabled" : ""}>▶</button>
+            <button class="arrow l" id="prev" type="button" aria-label="${copy.previousDrink}" ${locked ? 'disabled' : ''}>◀</button>
+            <button class="arrow r" id="next" type="button" aria-label="${copy.nextDrink}" ${locked ? 'disabled' : ''}>▶</button>
           </div>
-          <div class="panel round-footer" id="bottom" style="margin-bottom:6px">
+          <div class="panel round-footer${locked ? ' is-locked' : ''}" id="bottom" style="margin-bottom:6px">
             <div class="name" id="name">${displayedDrink.name}</div>
             <div class="dots" id="dots" aria-label="${copy.option(browseIndex + 1)}">${dots}  ${browseIndex + 1} / 3</div>
             <div class="center" id="action">
-              ${
-                locked
-                  ? `
-                <div class="pop ${submittedCorrect ? "result-ok" : "result-bad"}">
+              ${locked ? `
+                <div class="pop ${submittedCorrect ? 'result-ok' : 'result-bad'}">
                   ${submittedCorrect ? copy.correct : copy.incorrect(drinkText(submittedPick).name)}
                 </div>
                 <div class="explanation">${drink.explain}</div>
                 <button id="continue" type="button">${roundIndex === TOTAL_ROUNDS - 1 ? copy.seeResults : copy.nextRound}</button>
-              `
-                  : `<button id="choose" type="button">${copy.choose}</button>`
-              }
+              ` : `<button id="choose" type="button">${copy.choose}</button>`}
             </div>
           </div>
         `);
-        animationDirection = "";
+        animationDirection = '';
 
         if (!locked) {
-          screen.querySelector("#prev").onclick = () => browse(-1);
-          screen.querySelector("#next").onclick = () => browse(1);
-          screen.querySelector("#choose").onclick = submit;
+          screen.querySelector('#prev').onclick = () => browse(-1);
+          screen.querySelector('#next').onclick = () => browse(1);
+          screen.querySelector('#choose').onclick = submit;
         } else {
-          screen.querySelector("#continue").onclick = () => {
+          screen.querySelector('#continue').onclick = () => {
             click();
             if (roundIndex === TOTAL_ROUNDS - 1) {
               showResults();
@@ -1054,7 +696,7 @@
         if (locked) return;
         click();
         browseIndex = (browseIndex + step + 3) % 3;
-        animationDirection = step > 0 ? "anim-left" : "anim-right";
+        animationDirection = step > 0 ? 'anim-left' : 'anim-right';
         renderRound();
       }
 
@@ -1070,24 +712,21 @@
         } else {
           playSfx(sfxWrong);
           browseIndex = round.options.indexOf(round.answer);
-          animationDirection = "anim-left";
+          animationDirection = 'anim-left';
         }
         renderRound();
       }
 
       function showResults() {
-        currentView = "results";
+        currentView = 'results';
         renderResults();
       }
 
       function renderResults() {
         const copy = UI[language];
         const slots = [0, 1, 2]
-          .map(
-            (index) =>
-              `<span class="${index < stars ? "star-on" : "star-off"}">★</span>`,
-          )
-          .join("");
+          .map((index) => `<span class="${index < stars ? 'star-on' : 'star-off'}">★</span>`)
+          .join('');
         const screen = render(`
           <div class="title">${copy.results}</div>
           <div class="panel pop">
@@ -1098,7 +737,7 @@
           <div class="stage"></div>
           <button id="again" type="button" style="margin-bottom:8vh">${copy.playAgain}</button>
         `);
-        screen.querySelector("#again").onclick = () => {
+        screen.querySelector('#again').onclick = () => {
           click();
           buildRun();
           showRound();
