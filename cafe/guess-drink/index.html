@@ -257,6 +257,141 @@
         font-size: 14px;
         line-height: 1.1;
       }
+      /* Results screen: score card + discount-code claim card */
+      .results-screen {
+        overflow-y: auto;
+      }
+      .result-panel {
+        text-align: center;
+      }
+      .result-message {
+        font-size: 24px;
+        line-height: 1.2;
+      }
+      .reward-panel {
+        flex: 0 0 auto;
+        width: min(86%, 370px);
+        padding: 12px 18px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+      .reward-title {
+        margin: 0;
+        font-family: "Pixelify Sans", sans-serif;
+        font-size: 19px;
+        line-height: 1.3;
+      }
+      .reward-title.is-success {
+        color: #2f7a3a;
+      }
+      .reward-form {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .reward-form input {
+        width: 88%;
+        max-width: 320px;
+        box-sizing: border-box;
+        min-height: 48px;
+        padding: 8px 12px;
+        font-family: "Pixelify Sans", sans-serif;
+        font-size: 18px;
+        color: #3b2314;
+        text-align: center;
+        background: #fff8e8;
+        border: 2px solid #59391f;
+        border-radius: 14px;
+        box-shadow: inset 0 3px 0 rgba(103, 62, 27, 0.16);
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .reward-form input::placeholder {
+        color: #a07850;
+      }
+      .reward-form input:focus-visible {
+        outline: 3px solid #f2b653;
+        outline-offset: 2px;
+      }
+      .reward-form input:disabled {
+        opacity: 0.6;
+      }
+      .reward-form button {
+        width: 88%;
+        max-width: 320px;
+        min-height: 50px;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 2px solid #b97827;
+        border-radius: var(--ui-radius);
+        background: #f4b94f;
+        box-shadow:
+          0 4px 0 #986020,
+          0 7px 12px rgba(75, 42, 16, 0.2);
+        font-size: clamp(15px, 4.3vw, 21px);
+      }
+      .reward-form button:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow:
+          0 2px 0 #986020,
+          0 4px 8px rgba(75, 42, 16, 0.18);
+      }
+      .spinner {
+        display: inline-block;
+        flex: 0 0 auto;
+        width: 14px;
+        height: 14px;
+        border: 3px solid rgba(59, 35, 20, 0.25);
+        border-top-color: #3b2314;
+        border-radius: 3px;
+        animation: spin 0.7s steps(8) infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .reward-feedback {
+        margin: 0;
+        font-family: "Pixelify Sans", sans-serif;
+        font-size: 17px;
+        line-height: 1.25;
+        color: #a8322a;
+      }
+      .prize-code {
+        font-family: "Pixelify Sans", sans-serif;
+        font-size: clamp(24px, 7vw, 34px);
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #3b2314;
+        background: #fff8e8;
+        border: 2px dashed #bd8c4d;
+        border-radius: 14px;
+        padding: 8px 18px;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .reward-note {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.15;
+      }
+      .btn-quiet {
+        background: #fff1d5;
+        border-color: #bd8c4d;
+        box-shadow: 0 3px 0 #bd8c4d;
+        font-size: 20px;
+        min-height: 46px;
+        padding: 6px 18px;
+      }
       .start-button {
         margin-bottom: 12vh;
       }
@@ -351,7 +486,8 @@
           transform: translateY(-2px);
           filter: brightness(1.06);
         }
-        .round-footer #action button:hover:not(:disabled) {
+        .round-footer #action button:hover:not(:disabled),
+        .reward-form button:hover:not(:disabled) {
           box-shadow:
             0 6px 0 #986020,
             0 9px 14px rgba(75, 42, 16, 0.24);
@@ -504,6 +640,44 @@
           padding: 6px 14px;
           font-size: 18px;
         }
+        .result-message {
+          font-size: 20px;
+        }
+        .reward-panel {
+          width: min(92%, 370px);
+          padding: 8px 12px 10px;
+          gap: 7px;
+        }
+        .reward-title {
+          font-size: 17px;
+        }
+        .reward-form {
+          gap: 6px;
+        }
+        .reward-form input {
+          min-height: 40px;
+          padding: 5px 10px;
+          font-size: 16px;
+        }
+        .reward-form button {
+          min-height: 40px;
+          padding: 5px 10px;
+          font-size: clamp(14px, 4vw, 18px);
+        }
+        .reward-feedback {
+          font-size: 15px;
+        }
+        .prize-code {
+          font-size: clamp(22px, 6.4vw, 30px);
+          padding: 6px 14px;
+        }
+        .reward-note {
+          font-size: 16px;
+        }
+        .btn-quiet {
+          min-height: 40px;
+          font-size: 17px;
+        }
       }
       @media (max-height: 440px) {
         .screen {
@@ -596,6 +770,46 @@
           padding: 3px 8px;
           font-size: 15px;
         }
+        .stars {
+          font-size: 46px;
+        }
+        .result-message {
+          font-size: 16px;
+        }
+        .reward-panel {
+          padding: 5px 9px 7px;
+          gap: 4px;
+        }
+        .reward-title {
+          font-size: 15px;
+        }
+        .reward-form {
+          gap: 4px;
+        }
+        .reward-form input {
+          min-height: 32px;
+          padding: 3px 8px;
+          font-size: 14px;
+        }
+        .reward-form button {
+          min-height: 32px;
+          padding: 3px 8px;
+          font-size: 15px;
+        }
+        .reward-feedback {
+          font-size: 14px;
+        }
+        .prize-code {
+          font-size: 24px;
+          padding: 4px 12px;
+        }
+        .reward-note {
+          font-size: 14px;
+        }
+        .btn-quiet {
+          min-height: 32px;
+          font-size: 15px;
+        }
       }
       @media (max-width: 339px) and (min-height: 681px) {
         .hud {
@@ -670,6 +884,25 @@
           padding: 4px 10px;
           font-size: 16px;
         }
+        .reward-panel {
+          width: 92%;
+          padding: 6px 8px 8px;
+          gap: 5px;
+        }
+        .reward-title {
+          font-size: 16px;
+        }
+        .reward-form input {
+          min-height: 36px;
+          font-size: 15px;
+        }
+        .reward-form button {
+          min-height: 36px;
+          font-size: 15px;
+        }
+        .reward-feedback {
+          font-size: 14px;
+        }
       }
       @media (max-width: 380px) and (max-height: 440px) {
         .screen {
@@ -734,6 +967,24 @@
           padding: 2px 6px;
           font-size: 14px;
         }
+        .reward-panel {
+          width: 92%;
+          padding: 4px 6px 5px;
+          gap: 3px;
+        }
+        .reward-title {
+          font-size: 14px;
+        }
+        .reward-form input {
+          min-height: 30px;
+          padding: 2px 6px;
+          font-size: 13px;
+        }
+        .reward-form button {
+          min-height: 30px;
+          padding: 2px 5px;
+          font-size: 13px;
+        }
       }
       .drink-title {
         bottom: 50px;
@@ -742,6 +993,8 @@
   </head>
   <body>
     <div id="game-container"></div>
+    <!-- Official Supabase JS client (v2) for the discount-code prize on the Results screen -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module">
       // The complete question bank lives here so the game can be shared as one HTML file.
       const DRINKS = {
@@ -1020,6 +1273,21 @@
           results: "Results",
           score: (value) => `${value} / 3 stars`,
           playAgain: "Play Again",
+          tryAgain: "Try Again",
+          winner: "You got all 3 stars! Claim your café discount below.",
+          emailLabel: "Email address",
+          emailPlaceholder: "you@example.com",
+          claimButton: "Get Discount Code",
+          sending: "Brewing your code…",
+          prizeIntro: "Your discount code is ready!",
+          prizeNote:
+            "Show this code at the café counter to claim your discount.",
+          claimErrors: {
+            invalid: "Please enter a valid email address.",
+            duplicate:
+              "You have already claimed your discount code with this email address.",
+            failed: "Something went wrong. Please try again in a moment.",
+          },
           messages: [
             "Better luck next brew!",
             "A good start, keep sipping!",
@@ -1051,6 +1319,22 @@
           results: "Risultati",
           score: (value) => `${value} / 3 stelle`,
           playAgain: "Gioca ancora",
+          tryAgain: "Riprova",
+          winner:
+            "Hai preso tutte e 3 le stelle! Ritira qui sotto il tuo sconto al caffè.",
+          emailLabel: "Indirizzo email",
+          emailPlaceholder: "tu@esempio.com",
+          claimButton: "Ottieni il codice sconto",
+          sending: "Prepariamo il codice…",
+          prizeIntro: "Il tuo codice sconto è pronto!",
+          prizeNote:
+            "Mostra questo codice alla cassa del caffè per ritirare lo sconto.",
+          claimErrors: {
+            invalid: "Inserisci un indirizzo email valido.",
+            duplicate:
+              "Hai già ritirato il tuo codice sconto con questo indirizzo email.",
+            failed: "Qualcosa è andato storto. Riprova tra un momento.",
+          },
           messages: [
             "Ci riproverai al prossimo caffè!",
             "Un buon inizio, continua così!",
@@ -1068,6 +1352,85 @@
 
       const root = document.getElementById("game-container");
       const TOTAL_ROUNDS = 3;
+      const GAME_NAME = "Guess THE Drink";
+
+      // ---- Supabase: discount-code prize on the Results screen ----
+      // The client adds /rest/v1 itself, so it is stripped from the URL below.
+      const SUPABASE_URL = "https://jeycbpgsesjwwyvrsqou.supabase.co/rest/v1/";
+      const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpleWNicGdzZXNqd3d5dnJzcW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzM5MTgsImV4cCI6MjExMTU0OTkxOH0.35mjU-8cOgF0xWZ5NNZPKXBHhN6pxLr_0jXZ9cJf0DI";
+      const SUPABASE_TABLE = "guess-taste_cafe";
+      const SUPABASE_PROJECT_URL = SUPABASE_URL.replace(
+        /\/rest\/v1\/?$/i,
+        "",
+      ).replace(/\/+$/, "");
+      let supabaseClient = null;
+
+      // Returns null if the CDN script did not load; callers show an error.
+      function getSupabaseClient() {
+        if (supabaseClient) return supabaseClient;
+        if (
+          !window.supabase ||
+          typeof window.supabase.createClient !== "function"
+        ) {
+          return null;
+        }
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_PROJECT_URL,
+          SUPABASE_ANON_KEY,
+        );
+        return supabaseClient;
+      }
+
+      const EMAIL_PATTERN =
+        /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,}$/;
+
+      function normalizeEmail(value) {
+        return String(value || "")
+          .trim()
+          .toLowerCase();
+      }
+
+      function isValidEmail(email) {
+        if (!email || email.length > 254) return false;
+        const at = email.indexOf("@");
+        if (at < 1 || at > 64) return false;
+        return EMAIL_PATTERN.test(email);
+      }
+
+      // COFFEE-XXXXXX using an unambiguous 32-character alphabet (no I, O, 0, 1).
+      // 32 divides 256, so `byte % 32` stays uniform.
+      const PRIZE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      function generatePrizeCode() {
+        const bytes = new Uint8Array(6);
+        if (window.crypto && crypto.getRandomValues) {
+          crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i++) {
+            bytes[i] = Math.floor(Math.random() * 256);
+          }
+        }
+        let suffix = "";
+        for (const byte of bytes) {
+          suffix += PRIZE_ALPHABET[byte % PRIZE_ALPHABET.length];
+        }
+        return `COFFEE-${suffix}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(
+          /[&<>"']/g,
+          (ch) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[ch],
+        );
+      }
+
       let language = "en";
       let currentView = "title";
       let seenInstructions = false;
@@ -1079,6 +1442,9 @@
       let submittedPick = null;
       let submittedCorrect = false;
       let animationDirection = "";
+      // Discount-code claim state for the Results screen. Kept outside the DOM
+      // so switching language re-renders the same step (form, sending, prize).
+      let claim = { status: "idle", email: "", code: "", error: "" };
 
       // Audio starts after the player's first tap, as required by browsers.
       const music = new Audio("assets/audio/cafe-music.mp3");
@@ -1342,11 +1708,111 @@
 
       function showResults() {
         currentView = "results";
+        resetClaim();
         renderResults();
+      }
+
+      function resetClaim() {
+        claim = { status: "idle", email: "", code: "", error: "" };
+      }
+
+      function finishClaim(next) {
+        claim = { ...claim, ...next };
+        if (currentView === "results") renderResults();
+      }
+
+      // Checks the table for the normalized email; if it is new, stores a
+      // fresh COFFEE-XXXXXX code. Never inserts a second row for an email.
+      async function claimDiscount(email) {
+        const client = getSupabaseClient();
+        if (!client) {
+          finishClaim({ status: "error", error: "failed" });
+          return;
+        }
+        try {
+          const existing = await client
+            .from(SUPABASE_TABLE)
+            .select("id")
+            .eq("email", email)
+            .limit(1);
+          if (existing.error) throw existing.error;
+          if (existing.data && existing.data.length > 0) {
+            finishClaim({ status: "error", error: "duplicate" });
+            return;
+          }
+          const code = generatePrizeCode();
+          const inserted = await client
+            .from(SUPABASE_TABLE)
+            .insert({ email, prize: code, game: GAME_NAME });
+          if (inserted.error) {
+            // Unique-constraint race: the email was claimed a moment ago.
+            if (inserted.error.code === "23505") {
+              finishClaim({ status: "error", error: "duplicate" });
+              return;
+            }
+            throw inserted.error;
+          }
+          finishClaim({ status: "success", email, code, error: "" });
+        } catch (error) {
+          const detail = [error && error.code, error && (error.message || error.hint)]
+            .filter(Boolean)
+            .join(" · ");
+          console.error(
+            `Guess the Drink: discount claim failed — ${detail || error}`,
+          );
+          finishClaim({ status: "error", error: "failed" });
+        }
+      }
+
+      function renderRewardPanel(copy) {
+        if (claim.status === "success") {
+          return `
+            <div class="panel pop reward-panel" id="reward">
+              <p class="reward-title is-success">${copy.prizeIntro}</p>
+              <div class="prize-code" id="prize-code" role="status">${escapeHtml(claim.code)}</div>
+              <p class="reward-note">${copy.prizeNote}</p>
+            </div>
+          `;
+        }
+        const sending = claim.status === "sending";
+        const errorText = claim.error ? copy.claimErrors[claim.error] : "";
+        return `
+          <div class="panel pop reward-panel" id="reward">
+            <p class="reward-title">${copy.winner}</p>
+            <form class="reward-form" id="claim-form" novalidate aria-busy="${sending}">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="send"
+                maxlength="254"
+                placeholder="${copy.emailPlaceholder}"
+                aria-label="${copy.emailLabel}"
+                value="${escapeHtml(claim.email)}"
+                ${sending ? "disabled" : ""}
+              />
+              <button id="claim" type="submit" ${sending ? "disabled" : ""}>${
+                sending
+                  ? `<span class="spinner" aria-hidden="true"></span><span>${copy.sending}</span>`
+                  : copy.claimButton
+              }</button>
+            </form>
+            ${
+              errorText
+                ? `<p class="reward-feedback" id="claim-feedback" role="alert">${errorText}</p>`
+                : ""
+            }
+          </div>
+        `;
       }
 
       function renderResults() {
         const copy = UI[language];
+        const won = stars === TOTAL_ROUNDS;
         const slots = [0, 1, 2]
           .map(
             (index) =>
@@ -1355,19 +1821,49 @@
           .join("");
         const screen = render(`
           <div class="title">${copy.results}</div>
-          <div class="panel pop">
+          <div class="panel pop result-panel">
             <div class="stars" aria-label="${copy.score(stars)}">${slots}</div>
             <div class="name">${copy.score(stars)}</div>
-            <div class="center" style="font-size:24px">${copy.messages[stars]}</div>
+            <div class="result-message">${copy.messages[stars]}</div>
           </div>
-          <div class="stage"></div>
-          <button id="again" type="button" style="margin-bottom:8vh">${copy.playAgain}</button>
+          ${
+            won
+              ? `${renderRewardPanel(copy)}
+          <button id="again" class="btn-quiet" type="button" style="margin-bottom:4vh">${copy.playAgain}</button>`
+              : `<div class="stage"></div>
+          <button id="again" type="button" style="margin-bottom:8vh">${copy.tryAgain}</button>`
+          }
         `);
+        screen.classList.add("results-screen");
+        // "Try Again" (fewer than 3 stars) and "Play Again" both restart from
+        // Round 1 with fresh rounds, zero stars and a clean game state.
         screen.querySelector("#again").onclick = () => {
           click();
+          resetClaim();
           buildRun();
           showRound();
         };
+        const form = screen.querySelector("#claim-form");
+        if (form) {
+          form.onsubmit = (event) => {
+            event.preventDefault();
+            if (claim.status === "sending") return;
+            const input = form.querySelector("#email");
+            const email = normalizeEmail(input.value);
+            if (!isValidEmail(email)) {
+              click();
+              finishClaim({
+                status: "error",
+                error: "invalid",
+                email: input.value.trim(),
+              });
+              return;
+            }
+            click();
+            finishClaim({ status: "sending", error: "", email });
+            claimDiscount(email);
+          };
+        }
       }
 
       window.addEventListener("resize", () => {
